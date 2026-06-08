@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 결과 캐싱
+ * 결과 캐
  */
 @Component
 @Slf4j
@@ -16,22 +16,22 @@ public class CachingCallback {
 
     private final Map<String, Object> cache = new ConcurrentHashMap<>();
 
-    public void afterToolCall(String toolName, Object result) {
+    public void afterToolCall(String toolName, Map<String, Object> args, Object result) {
 
-        String cacheKey = toolName + result.hashCode();
+        String cacheKey = toolName + args.hashCode();
 
         this.cache.put(cacheKey, result);
 
         log.info("결과 캐싱: {} (키: {})", toolName, cacheKey);
     }
 
-    public Object getCacheResult(String toolName, String params) {
+    public Object getCacheResult(String toolName, Map<String, Object> args) {
 
-        String cacheKey = toolName + params.hashCode();
+        String cacheKey = toolName + args.hashCode();
 
         Object cached = this.cache.get(cacheKey);
 
-        if (Objects.isNull(cached)) {
+        if (Objects.nonNull(cached)) {
             log.info("캐시 히트: {}", cacheKey);
         }
 
