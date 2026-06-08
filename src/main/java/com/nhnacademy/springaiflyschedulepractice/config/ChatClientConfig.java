@@ -1,7 +1,5 @@
 package com.nhnacademy.springaiflyschedulepractice.config;
 
-import com.nhnacademy.springaiflyschedulepractice.tool.CalculatorTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.DateTimeTool;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
