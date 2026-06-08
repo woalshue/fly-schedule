@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 결과 캐싱
+ */
 @Component
 @Slf4j
 public class CachingCallback {
