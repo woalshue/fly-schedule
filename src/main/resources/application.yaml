@@ -34,3 +34,9 @@ logging:
     com.nhnacademy.springaiflyschedulepractice: DEBUG
     org.springframework.ai: DEBUG
     org.springframework.ai.chat.client: DEBUG
+
+# 공공데이터 API
+data-go-kr:
+  api:
+    url: https://apis.data.go.kr/1613000/DmstcFlightNvgInfo
+    service-key: ${DATA_GO_KR_SERVICE_KEY} # 환경변수 사용 (인텔리제이 구성편집에서 관리)
