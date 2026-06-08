@@ -13,7 +13,7 @@ import org.springframework.util.StopWatch;
 @Aspect
 @Component
 @Slf4j
-public class AopElapsedTimeAspect {
+public class ElapsedTimeAspect {
 
     @Pointcut("execution(* com.nhnacademy.springaiflyschedulepractice.service.SimpleChatService.*(..))")
     public void cut() {

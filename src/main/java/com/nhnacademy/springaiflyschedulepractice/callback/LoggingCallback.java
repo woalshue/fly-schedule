@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tool Calling 실행 과정을 로깅하는 콜백
@@ -17,9 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 @Slf4j
 public class LoggingCallback {
-
-    // 각 Tool의 실행 시간을 저장
-    private final Map<String, Object> toolExecutionTimes = new ConcurrentHashMap<>();
 
     /**
      * Tool 호출 전 실행되는 메서드
@@ -34,8 +30,6 @@ public class LoggingCallback {
         log.info("Tool 이름: {}", toolName);
         log.info("파라미터: {}", args);
         log.info("========================================");
-
-        this.toolExecutionTimes.put(toolName, System.currentTimeMillis());
     }
 
     /**
@@ -43,14 +37,9 @@ public class LoggingCallback {
      *
      * @param toolName Tool 이름
      * @param result   Tool 실행 결과
+     * @param duration AOP에서 측정한 실행 시간
      */
-    public void afterToolCall(String toolName, Object result) {
-
-        Long startTime = (Long) this.toolExecutionTimes.get(toolName);
-
-        long duration = Objects.nonNull(startTime)
-                ? System.currentTimeMillis() - startTime
-                : 0;
+    public void afterToolCall(String toolName, Object result, long duration) {
 
         log.info("========================================");
         log.info(" Tool 호출 완료");
@@ -72,10 +61,9 @@ public class LoggingCallback {
         }
 
         log.info("========================================");
-
-        this.toolExecutionTimes.remove(toolName);
     }
 
+    // TODO 아직 활용 안 하고 있음. 차후에 서비스 만들면 적용하는 걸로.
     public void onResponse(String request, ChatResponse response, long duration) {
 
         log.info("========================================");

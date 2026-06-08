@@ -1,6 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.aspect;
 
 import com.nhnacademy.springaiflyschedulepractice.callback.LoggingCallback;
+import com.nhnacademy.springaiflyschedulepractice.monitor.PerformanceMonitor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -17,12 +18,13 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class AopToolCallLoggingAspect {
+public class ToolCallMonitoringAspect {
 
     private final LoggingCallback loggingCallback;
+    private final PerformanceMonitor performanceMonitor;
 
     @Around("@annotation(org.springframework.ai.tool.annotation.Tool)")
-    public Object loggingToolCalling(ProceedingJoinPoint joinPoint) throws Throwable {
+    public Object monitorToolCall(ProceedingJoinPoint joinPoint) throws Throwable {
 
         // joinPoint.getSignature(): 현재 실행중인 메서드에 대한 시그니처 객체 가져옴
         // getDeclaringType(): 해당 메서드가 선언된 클래스의 Class 객체 리턴(예: com.nhnacademy.springaiflyschedulepractice.service.SimpleChatService.class)
@@ -35,17 +37,23 @@ public class AopToolCallLoggingAspect {
         Object[] args = joinPoint.getArgs();
 
         Map<String, Object> argsMap = new LinkedHashMap<>();
-        for(int i = 0; i < parameters.length; i++) {
+        for (int i = 0; i < parameters.length; i++) {
             argsMap.put(parameters[i].getName(), args[i]);
         }
 
         this.loggingCallback.beforeToolCall(toolName, argsMap);
 
         Object result = null;
+        long startTime = System.currentTimeMillis();
+
         try {
             result = joinPoint.proceed();
         } finally {
-            loggingCallback.afterToolCall(toolName, result);
+            long duration = System.currentTimeMillis() - startTime;
+
+            this.loggingCallback.afterToolCall(toolName, result, duration);
+            this.performanceMonitor.recordToolCall(toolName, duration);
+            this.performanceMonitor.printStatistics();
         }
 
         return result;
