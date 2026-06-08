@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: spring-ai-fly-schedule-practice
+
+  ai:
+
+    # 올라마 설정 (로컬)
+    ollama:
+      base-url: http://ollama.java21.net # 올라마 서버 주소
+      chat:
+        options:
+          model: qwen2.5:latest # 사용할 모델
+          temperature: 0.0 # 응답 일관성
+          timeout: 300s
+
+    # 제미나이 설정 (클라우드)
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY} # 환경변수 사용 (인텔리제이 구성편집에서 관리)
+        chat:
+          options:
+            model: gemini-2.5-flash
+            temperature: 0.0 # 결정적 응답
+            max-output-tokens: 256 # 최대 출력 토큰 수
+            top-p: 0.9 # Nucleus sampling
+            top-k: 40 # 상위 K 후보 고려
+
+server:
+  port: 8080
+
+# 로깅 설정
+logging:
+  level:
+    com.nhnacademy.springaiflyschedulepractice: DEBUG
+    org.springframework.ai: DEBUG
+    org.springframework.ai.chat.client: DEBUG
