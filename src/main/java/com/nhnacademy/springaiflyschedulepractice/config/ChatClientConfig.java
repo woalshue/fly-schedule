@@ -1,7 +1,12 @@
 package com.nhnacademy.springaiflyschedulepractice.config;
 
+import com.nhnacademy.springaiflyschedulepractice.callback.LoggingCallback;
+import com.nhnacademy.springaiflyschedulepractice.tool.CalculatorTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.DateTimeTool;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -12,24 +17,29 @@ import java.util.List;
 
 @Configuration
 @Slf4j
+@RequiredArgsConstructor
 public class ChatClientConfig {
+
+    private final LoggingCallback loggingCallback;
 
     @Bean
     @Primary
     public ChatClient ollamaChatClient(@Qualifier("ollamaChatModel") ChatModel ollamaChatModel,
-                                       List<Object> tools) {
+                                       CalculatorTool calculatorTool,
+                                       DateTimeTool dateTimeTool) {
 
         return ChatClient.builder(ollamaChatModel)
-                .defaultTools(tools.toArray())
+                .defaultTools(calculatorTool, dateTimeTool)
                 .build();
     }
 
     @Bean
     public ChatClient geminiChatClient(@Qualifier("googleGenAiChatModel") ChatModel geminiChatModel,
-                                       List<Object> tools) {
+                                       CalculatorTool calculatorTool,
+                                       DateTimeTool dateTimeTool) {
 
         return ChatClient.builder(geminiChatModel)
-                .defaultTools(tools.toArray())
+                .defaultTools(calculatorTool, dateTimeTool)
                 .build();
     }
 }
