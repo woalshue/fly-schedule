@@ -8,14 +8,19 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StopWatch;
 
-// ChatTestController의 시간 측정 코드를 AOP로 옮김
-// 컨트롤러에 안 걸고 서비스에 걸었음.
+/**
+ * ChatTestController의 시간 측정 코드를 AOP로 옮김
+ * 컨트롤러에 안 걸고 서비스에 걸었음
+ *
+ * ToolCallMonitorAspect는 @Tool 메서드 단위 실행 시간을 측정하고, (Tool 단위 모니터링(로깅, 캐싱, 필터링, 에러처리, 성능통계))
+ * ElapsedTimeAspect는 Service 메서드 전체(service 패키지 전체) 실행 시간을 측정함 (LLM 호출 전체 시간 (네트웍 + Tool 실행 포함임))
+ */
 @Aspect
 @Component
 @Slf4j
 public class ElapsedTimeAspect {
 
-    @Pointcut("execution(* com.nhnacademy.springaiflyschedulepractice.service.SimpleChatService.*(..))")
+    @Pointcut("execution(* com.nhnacademy.springaiflyschedulepractice.service.*.*(..))")
     public void cut() {
 
     }
