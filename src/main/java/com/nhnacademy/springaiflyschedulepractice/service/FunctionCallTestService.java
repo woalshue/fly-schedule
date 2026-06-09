@@ -9,7 +9,7 @@ public class FunctionCallTestService {
 
     private final ChatClient chatClient;
 
-    public FunctionCallTestService(@Qualifier("geminiChatClient") ChatClient chatClient) {
+    public FunctionCallTestService(@Qualifier("ollamaChatClient") ChatClient chatClient) {
         this.chatClient = chatClient;
     }
 

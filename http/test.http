@@ -1,0 +1,11 @@
+### Ollama 테스트 (ChatTestController)
+GET http://localhost:8080/api/chat/ollama?question=안녕
+
+### Gemini 테스트 (ChatTestController)
+GET http://localhost:8080/api/chat/gemini?question=안녕
+
+### Function Calling 테스트 - DateTimeTool (FunctionCallTestController)
+GET http://localhost:8080/api/test/function-calling?message=내일날짜알려줘
+
+### Function Calling 테스트 - CalculatorTool (FunctionCallTestController)
+GET http://localhost:8080/api/test/function-calling?message=10과20의합은얼마야
