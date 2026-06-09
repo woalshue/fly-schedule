@@ -82,7 +82,7 @@ public class ApiClientService {
                     // resultCode가 "00"이 아닐 때 (API가 에러를 반환한 것)
                     String resultMessage = response.getResponse().getHeader().getResultMessage();
 
-                    log.error("[ApiClientService] API 에러: {} - {}", resultCode, resultMessage);
+                    log.error("[ApiClientService] 항공편 API 에러 - resultCode: {}, resultMessage: {}", resultCode, resultMessage);
                     throw new FlightApiException("항공편 API 에러 - resultCode: " + resultCode + ", resultMessage: " + resultMessage);
                 }
             }

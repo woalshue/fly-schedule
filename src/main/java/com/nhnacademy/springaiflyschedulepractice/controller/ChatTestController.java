@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 테스트 (터미널에서)
  * curl -G "http://localhost:8080/api/chat/ollama" --data-urlencode "question=who are you?"
  * curl -G "http://localhost:8080/api/chat/gemini" --data-urlencode "question=who are you?"
+ * curl -G "http://localhost:8080/api/chat/ollama" --data-urlencode "question=내일날짜알려줘"
+ * curl -G "http://localhost:8080/api/chat/ollama" --data-urlencode "question=10과20의합은얼마야"
  */
 @RestController
 @RequiredArgsConstructor

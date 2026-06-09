@@ -40,3 +40,7 @@ data-go-kr:
   api:
     url: https://apis.data.go.kr/1613000/DmstcFlightNvgInfo
     service-key: ${DATA_GO_KR_SERVICE_KEY} # 환경변수 사용 (.env 파일에서 관리)
+
+# CachingCallback 에서 TTL
+cache:
+  ttl-ms: 3600000 # 1시간 (ms)

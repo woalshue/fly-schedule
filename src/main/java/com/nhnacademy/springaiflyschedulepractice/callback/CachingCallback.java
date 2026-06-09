@@ -1,5 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.callback;
 
+import com.nhnacademy.springaiflyschedulepractice.config.CacheProperties;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -13,11 +15,27 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class CachingCallback {
+
+    /**
+     * @param value 캐시된 값(result)
+     * @param expiredAt 만료 시각(ms)
+     */
+    private record CacheEntry(
+            Object value,
+            long expiredAt
+    ) {
+        // 만료 여부 확인
+        boolean isExpired() {
+            return System.currentTimeMillis() > this.expiredAt;
+        }
+    }
 
     // 멀티스레드 세이프티
     // key는 toolName + args.hashCode(), Value는 Tool 실행 결과
-    private final Map<String, Object> cache = new ConcurrentHashMap<>();
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final CacheProperties cacheProperties; // 주입 (TTL 하드코딩 하지 않고 yaml에서 읽어옴)
 
     /**
      * Tool 실행이 끝난 후 ToolCallMonitoringAspect에서 호출됨
@@ -36,7 +54,7 @@ public class CachingCallback {
          */
         String cacheKey = toolName + args.hashCode();
 
-        this.cache.put(cacheKey, result);
+        this.cache.put(cacheKey, new CacheEntry(result, System.currentTimeMillis() + this.cacheProperties.ttlMs()));
 
         log.info("결과 캐싱: {} (키: {})", toolName, cacheKey);
     }
@@ -53,17 +71,22 @@ public class CachingCallback {
     public Object getCacheResult(String toolName, Map<String, Object> args) {
 
         String cacheKey = toolName + args.hashCode();
+        CacheEntry cacheEntry = this.cache.get(cacheKey);
 
-        Object cached = this.cache.get(cacheKey);
-
-        if (Objects.nonNull(cached)) {
-            log.info("캐시 히트: {}", cacheKey);
+        if (Objects.isNull(cacheEntry)) {
+            return null;
         }
 
-        return cached;
+        // 만료된 엔트리는 캐시에서 제거 후 널 리턴
+        if (cacheEntry.isExpired()) {
+            this.cache.remove(cacheKey);
+            log.info("캐시 만료: {}", cacheKey);
+
+            return null;
+        }
+
+        log.info("캐시 히트: {}", cacheKey);
+
+        return cacheEntry.value();
     }
 }
-
-// TODO 지금 캐시는 만료 시간 없어서 서버 재시작되기 전까지 계속 쌓임.
-//  내일 날짜를 캐싱하면 다음 날에도 같은 값을 리턴하는 문제가 있을 수 있음
-//  TTL 추가하거나 Spring Cache(@Cacheable)로 교체할 수 있음. 고민해보자...
