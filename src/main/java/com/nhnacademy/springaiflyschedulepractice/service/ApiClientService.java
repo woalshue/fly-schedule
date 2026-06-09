@@ -1,7 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.service;
 
 import com.nhnacademy.springaiflyschedulepractice.config.DataGoKrApiProperties;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.dto.wrapper.ApiResponseWrapper;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
@@ -44,7 +44,7 @@ public class ApiClientService {
 
         try {
             // UriComponentsBuilder로 쿼리 파라미터 조립
-            String url = UriComponentsBuilder.fromUriString(this.dataGoKrApiProperties.url() + "/getDomesticFlightSchedule")
+            String url = UriComponentsBuilder.fromUriString(this.dataGoKrApiProperties.url() + "/GetFlightOpratInfoList") // getDomesticFlightSchedule 이거 틀렸음 쓰면안됨.
                     .queryParam("serviceKey", this.dataGoKrApiProperties.serviceKey()) // 공공데이터 인증키
                     .queryParam("depAirportId", depAirportId)
                     .queryParam("arrAirportId", arrAirportId)
@@ -71,7 +71,7 @@ public class ApiClientService {
                 String resultCode = response.getResponse().getHeader().getResultCode();
 
                 if ("00".equals(resultCode)) {
-                    List<FlightInfoResponse> items = response.getResponse().getBody().getItems();
+                    List<FlightInfoResponse> items = response.getResponse().getBody().getItems().getItem();
 
                     // items가 null인 경우(항공편이 없는 경우) NPE 방지 위해 빈 리스트 리턴
                     if (Objects.isNull(items)) {
@@ -104,7 +104,7 @@ public class ApiClientService {
      *
      * @return {공항 ID, 공항명} 목록
      */
-    public List<AirportResponse> getAirportList() {
+    public List<AirportInfoResponse> getAirportList() {
 
         try {
             String url = UriComponentsBuilder.fromUriString(this.dataGoKrApiProperties.url() + "/GetArprtList")
@@ -116,17 +116,17 @@ public class ApiClientService {
 
             log.info("[ApiClientService] 공항 목록 API 호출: {}", url);
 
-            ApiResponseWrapper<AirportResponse> response = this.restClient.get()
+            ApiResponseWrapper<AirportInfoResponse> response = this.restClient.get()
                     .uri(URI.create(url))
                     .retrieve()
-                    .body(new ParameterizedTypeReference<ApiResponseWrapper<AirportResponse>>() {
+                    .body(new ParameterizedTypeReference<ApiResponseWrapper<AirportInfoResponse>>() {
                     });
 
             if (Objects.nonNull(response) && Objects.nonNull(response.getResponse())) {
                 String resultCode = response.getResponse().getHeader().getResultCode();
 
                 if ("00".equals(resultCode)) {
-                    List<AirportResponse> items = response.getResponse().getBody().getItems();
+                    List<AirportInfoResponse> items = response.getResponse().getBody().getItems().getItem();
 
                     if (Objects.isNull(items)) {
                         log.info("[ApiClientService] 공항 목록이 없습니다.");

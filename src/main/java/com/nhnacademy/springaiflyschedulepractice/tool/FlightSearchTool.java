@@ -35,13 +35,14 @@ public class FlightSearchTool {
             출발 공항, 도착 공항, 날짜를 받아 항공사별로 정리된 항공편 목록을 제공합니다.
             날짜는 '내일', '모레', '2026-03-10' 형식을 지원합니다.
             빠른 응답을 위해 항공사별 최대 3편만 반환합니다.
+            요금 정보가 0원이거나 없는 경우 '요금 정보 없음' 으로 표시하고 임의로 추측하지 마세요.
             """)
     public Map<String, List<FlightInfoResponse>> searchFlightsByAirline(
             @ToolParam(description = "출발 공항 이름 (예: 광주, 김포, 제주)") String departure,
             @ToolParam(description = "도착 공항 이름 (예: 제주, 김포, 부산)") String arrival,
             @ToolParam(description = "날짜 (예: 내일, 모레, 2026-03-10") String date) {
 
-        log.info("[FlightSearchTool] MCP Tool 호출: searchFlightsByAirline(departure={}, arrival={}, date={}", departure, arrival, date);
+        log.info("[FlightSearchTool] MCP Tool 호출: searchFlightsByAirline(departure={}, arrival={}, date={})", departure, arrival, date);
 
         // 날짜 포맷 변환 ("내일" -> "20260310")
         String formattedDate = this.parseDate(date);

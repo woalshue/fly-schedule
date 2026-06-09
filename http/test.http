@@ -9,3 +9,9 @@ GET http://localhost:8080/api/chat/ollama?question=내일날짜알려줘
 
 ### Function Calling 테스트 - CalculatorTool
 GET http://localhost:8080/api/chat/ollama?question=10과20의합은얼마야
+
+### JSON 응답 확인 위해 (공항 목록)
+GET https://apis.data.go.kr/1613000/DmstcFlightNvgInfo/GetArprtList?serviceKey=a2d1803a26b6a59e845ea6dec362ffd8256a65a640af5c791bae45d5eb99e220&_type=json
+
+### LLM이 메시지를 보고 FlightSearchTool.searchFlightsByAirline Tool을 호출하는지 검증
+GET http://localhost:8080/api/chat/ollama?question=내일 광주에서 제주 가는 항공편 알려줘

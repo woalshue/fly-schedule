@@ -1,6 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.service;
 
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * 공항 코드 캐싱하는 서비스
@@ -31,13 +32,17 @@ public class AirportCodeService {
 
         log.info("[AirportCodeService] 공항 코드 로딩 시작");
 
-        List<AirportResponse> airportResponses = this.apiClientService.getAirportList();
+        List<AirportInfoResponse> airportResponses = this.apiClientService.getAirportList();
 
         airportResponses.forEach(airportResponse -> {
             this.airportCodeMap.put(airportResponse.airportName(), airportResponse.airportId());
         });
 
-        log.info("[AirportCodeService] 공항 코드 {}개 로딩 완료: {}", airportCodeMap.size(), airportCodeMap);
+        String airportMapForPrettyPrinting = this.airportCodeMap.entrySet().stream()
+                .map(entry -> "  " + entry.getKey() + " -> " + entry.getValue())
+                .collect(Collectors.joining("\n"));
+
+        log.info("[AirportCodeService] 공항 코드 {}개 로딩 완료: \n{}", airportCodeMap.size(), airportMapForPrettyPrinting);
     }
 
     /**
