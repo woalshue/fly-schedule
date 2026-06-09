@@ -1,6 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.tool;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.service.AirportCodeService;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 public class FlightSearchTool {
 
     private final ApiClientService apiClientService;
+    private final AirportCodeService airportCodeService;
 
     /**
      * 항공편을 검색하여 항공사별로 그룹핑
@@ -45,8 +47,8 @@ public class FlightSearchTool {
         String formattedDate = this.parseDate(date);
 
         // 공항 코드 변환 ("광주" -> "NAARKJJ")
-        String depAirportId = this.getAirportCode(departure);
-        String arrAirportId = this.getAirportCode(arrival);
+        String depAirportId = this.airportCodeService.getAirportCode(departure);
+        String arrAirportId = this.airportCodeService.getAirportCode(arrival);
 
         // API 호출
         List<FlightInfoResponse> allFlights = this.apiClientService.getFlightSchedule(depAirportId, arrAirportId, formattedDate);
@@ -73,7 +75,7 @@ public class FlightSearchTool {
     }
 
     /**
-     * 날짜 포맷 변환
+     * 날짜 포맷 변환 헬퍼
      * 별도의 Tool로 빼는 것이 옳을까 생각했지만, 빼지 않음
      * 그 이유는, parseDate는 FlightSearchTool 내부에서만 쓰는 헬퍼이고 LLM이 직접 호출할 필요가 없음.
      * 그리고 이미 DateTimeTool이 별도로 있음. Tool이 너무 잘게 쪼개지면 LLM이 여러 번 Tool을 호출해야 해서 응답이 느려질 수 있음
@@ -92,22 +94,5 @@ public class FlightSearchTool {
         } else {
             return today.format(formatter);
         }
-    }
-
-    /**
-     * 공항 코드 변환 (간단 버전)
-     */
-    private String getAirportCode(String airportName) {
-
-        return switch (airportName) {
-            case "김포" -> "NAARKSS";
-            case "인천" -> "NAARKII";
-            case "김해" -> "NAARKPN";
-            case "광주" -> "NAARKJJ";
-            case "제주" -> "NAARKPC";
-            case "대구" -> "NAARKTN";
-            case "청주" -> "NAARKJW";
-            default -> "NAARKJJ";  // 기본값
-        };
     }
 }
