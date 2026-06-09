@@ -2,7 +2,9 @@ package com.nhnacademy.springaiflyschedulepractice.config;
 
 import com.nhnacademy.springaiflyschedulepractice.tool.CalculatorTool;
 import com.nhnacademy.springaiflyschedulepractice.tool.DateTimeTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.FlightSearchTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirlineInfoTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirportInfoTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.flight.FlightSearchTool;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -20,10 +22,12 @@ public class ChatClientConfig {
     public ChatClient ollamaChatClient(@Qualifier("ollamaChatModel") ChatModel ollamaChatModel,
                                        CalculatorTool calculatorTool,
                                        DateTimeTool dateTimeTool,
-                                       FlightSearchTool flightSearchTool) {
+                                       FlightSearchTool flightSearchTool,
+                                       AirportInfoTool airportInfoTool,
+                                       AirlineInfoTool airlineInfoTool) {
 
         return ChatClient.builder(ollamaChatModel)
-                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool)
+                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
                 .build();
     }
 
@@ -31,10 +35,12 @@ public class ChatClientConfig {
     public ChatClient geminiChatClient(@Qualifier("googleGenAiChatModel") ChatModel geminiChatModel,
                                        CalculatorTool calculatorTool,
                                        DateTimeTool dateTimeTool,
-                                       FlightSearchTool flightSearchTool) {
+                                       FlightSearchTool flightSearchTool,
+                                       AirportInfoTool airportInfoTool,
+                                       AirlineInfoTool airlineInfoTool) {
 
         return ChatClient.builder(geminiChatModel)
-                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool)
+                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
                 .build();
     }
 }

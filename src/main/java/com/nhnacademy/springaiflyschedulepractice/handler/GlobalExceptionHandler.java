@@ -1,7 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.handler;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.error.ErrorResponse;
-import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,16 +22,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_GATEWAY) // 502 (외부 API 호출 실패는 우리 서버 내부 오류가 아니라 외부 서비스 문제라서 502로 함)
                 .body(new ErrorResponse(e.getMessage(), HttpStatus.BAD_GATEWAY.value(), LocalDateTime.now()));
-    }
-
-    @ExceptionHandler(AirportNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleAirportNotFoundException(AirportNotFoundException e) {
-
-        log.error("[GlobalExceptionHandler] AirportNotFoundException: {}", e.getMessage(), e);
-
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND) // 404
-                .body(new ErrorResponse(e.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now()));
     }
 
     @ExceptionHandler(RuntimeException.class)

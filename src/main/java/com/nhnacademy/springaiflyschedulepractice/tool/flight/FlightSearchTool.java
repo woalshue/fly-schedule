@@ -1,7 +1,6 @@
-package com.nhnacademy.springaiflyschedulepractice.tool;
+package com.nhnacademy.springaiflyschedulepractice.tool.flight;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
-import com.nhnacademy.springaiflyschedulepractice.service.AirportCodeService;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +24,7 @@ import java.util.stream.Collectors;
 public class FlightSearchTool {
 
     private final ApiClientService apiClientService;
-    private final AirportCodeService airportCodeService;
+    private final AirportInfoTool airportInfoTool;
 
     /**
      * 항공편을 검색하여 항공사별로 그룹핑
@@ -48,8 +47,8 @@ public class FlightSearchTool {
         String formattedDate = this.parseDate(date);
 
         // 공항 코드 변환 ("광주" -> "NAARKJJ")
-        String depAirportId = this.airportCodeService.getAirportCode(departure);
-        String arrAirportId = this.airportCodeService.getAirportCode(arrival);
+        String depAirportId = this.airportInfoTool.getAirportCode(departure);
+        String arrAirportId = this.airportInfoTool.getAirportCode(arrival);
 
         // API 호출
         List<FlightInfoResponse> allFlights = this.apiClientService.getFlightSchedule(depAirportId, arrAirportId, formattedDate);
