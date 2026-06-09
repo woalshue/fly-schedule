@@ -1,4 +1,4 @@
-package com.nhnacademy.springaiflyschedulepractice.dto.response;
+package com.nhnacademy.springaiflyschedulepractice.dto.wrapper;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -26,19 +26,19 @@ import java.util.List;
  * @Data : 잭슨이 역직렬화(제이슨->객체)할 때 기본생성자로 객체를 만들고 세터로 값을 넣는 방식이라 필요함 (게터, 세터, 기본생성자만 있어도 동작은 함. 얘가 한 번에 다 해주는 것)
  */
 @Data
-public class ApiResponseWrapper {
+public class ApiResponseWrapper<T> {
 
     @JsonProperty("response")
-    private ApiResponse response;
+    private ApiResponse<T> response;
 
     @Data
-    public static class ApiResponse {
+    public static class ApiResponse<T> {
 
         @JsonProperty("header")
         private ResponseHeader header;
 
         @JsonProperty("body")
-        private ResponseBody body;
+        private ResponseBody<T> body;
     }
 
     @Data
@@ -52,10 +52,10 @@ public class ApiResponseWrapper {
     }
 
     @Data
-    public static class ResponseBody {
+    public static class ResponseBody<T> {
 
         @JsonProperty("items")
-        private List<FlightInfoResponse> items;
+        private List<T> items;
 
         @JsonProperty("numOfRows")
         private Integer numOfRows;

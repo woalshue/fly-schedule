@@ -1,11 +1,13 @@
 package com.nhnacademy.springaiflyschedulepractice.service;
 
 import com.nhnacademy.springaiflyschedulepractice.config.DataGoKrApiProperties;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.ApiResponseWrapper;
+import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.wrapper.ApiResponseWrapper;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -17,8 +19,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 공공데이터 항공편 API를 호출해서 항공편 목록을 반환하는 서비스
- * RestClient로 HTTP GET 요청을 보내고, 응답을 ApiResponseWrapper로 역직렬화해서 FlightInfoResponse 목록을 반환
+ * 공공데이터 항공편 API를 호출하는 서비스
+ * RestClient로 HTTP GET 요청을 보내고, 응답을 ApiResponseWrapper로 역직렬화해서 Response 목록을 반환
  */
 @Service
 @Slf4j
@@ -55,10 +57,11 @@ public class ApiClientService {
             log.info("[ApiClientService] API 호출: {}", url);
 
             // RestClient로 GET 요청 보내고, 응답 제이슨을 ApiResponseWrapper로 역직렬화 (잭슨이 자동으로 처리)
-            ApiResponseWrapper response = this.restClient.get()
+            ApiResponseWrapper<FlightInfoResponse> response = this.restClient.get()
                     .uri(URI.create(url))
                     .retrieve()
-                    .body(ApiResponseWrapper.class);
+                    .body(new ParameterizedTypeReference<ApiResponseWrapper<FlightInfoResponse>>() {
+                    }); // 잭슨이 제네릭 타입을 역직렬화할 때 타입 정보가 런타임에 날라가버려서 ParameterizedTypeReference 씀
 
             /**
              * 공공 데이터 API는 HTTP 200이어도 resultCode로 성공-실패 구분함
@@ -88,9 +91,65 @@ public class ApiClientService {
             }
 
             return Collections.emptyList();
+        } catch (FlightApiException e) {
+            throw e; // FlightApiException은 그대로 던져버림
         } catch (Exception e) {
             log.error("[ApiClientService] 항공편 API 호출 실패", e);
             throw new FlightApiException("항공편 API 호출 실패", e);
+        }
+    }
+
+    /**
+     * 공항 목록 조회
+     *
+     * @return {공항 ID, 공항명} 목록
+     */
+    public List<AirportResponse> getAirportList() {
+
+        try {
+            String url = UriComponentsBuilder.fromUriString(this.dataGoKrApiProperties.url() + "/GetArprtList")
+                    .queryParam("serviceKey", this.dataGoKrApiProperties.serviceKey())
+                    .queryParam("_type", "json")
+                    .build()
+                    .encode(StandardCharsets.UTF_8)
+                    .toUriString();
+
+            log.info("[ApiClientService] 공항 목록 API 호출: {}", url);
+
+            ApiResponseWrapper<AirportResponse> response = this.restClient.get()
+                    .uri(URI.create(url))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ApiResponseWrapper<AirportResponse>>() {
+                    });
+
+            if (Objects.nonNull(response) && Objects.nonNull(response.getResponse())) {
+                String resultCode = response.getResponse().getHeader().getResultCode();
+
+                if ("00".equals(resultCode)) {
+                    List<AirportResponse> items = response.getResponse().getBody().getItems();
+
+                    if (Objects.isNull(items)) {
+                        log.info("[ApiClientService] 공항 목록이 없습니다.");
+                        return Collections.emptyList();
+                    }
+
+                    log.info("[ApiClientService] 공항 {}개 조회 완료", items.size());
+                    return items;
+                } else {
+                    // resultCode가 "00"이 아닐 때 (API가 에러를 반환한 것)
+                    String resultMessage = response.getResponse().getHeader().getResultMessage();
+
+                    log.error("[ApiClientService] 공항 목록 에러 - resultCode: {}, resultMessage: {}", resultCode, resultMessage);
+                    throw new FlightApiException("공항 목록 API 에러 - resultCode: " + resultCode + ", resultMessage: " + resultMessage);
+                }
+            }
+
+            return Collections.emptyList();
+        } catch (FlightApiException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[ApiClientService] 공항 목록 API 호출 실패", e);
+            throw new FlightApiException("공항 목록 API 호출 실패", e);
         }
     }
 }
