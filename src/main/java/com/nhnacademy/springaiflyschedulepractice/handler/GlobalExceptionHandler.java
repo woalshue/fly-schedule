@@ -1,6 +1,8 @@
 package com.nhnacademy.springaiflyschedulepractice.handler;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.error.ErrorResponse;
+import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -9,10 +11,22 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(FlightApiException.class)
+    public ResponseEntity<ErrorResponse> handleFlightApiException(FlightApiException e) {
+
+        log.error("[GlobalExceptionHandler] FlightApiException: {}", e.getMessage(), e);
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY) // 502 (외부 API 호출 실패는 우리 서버 내부 오류가 아니라 외부 서비스 문제라서 502로 함)
+                .body(new ErrorResponse(true, e.getMessage(), HttpStatus.BAD_GATEWAY.value(), LocalDateTime.now()));
+    }
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException e) {
+
+        log.error("[GlobalExceptionHandler] RuntimeException: {}", e.getMessage(), e);
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
