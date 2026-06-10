@@ -45,6 +45,7 @@ public class AirportInfoTool {
         // 참조 교체는 airportCodeCache 필드자체를 새 객체로 바꾸는거라 다른 스레드가 이전 객체를 계속 바라볼 수가 있음
         // 새 HashMap으로 교체하는 순간 다른 스레드가 이전 참조 볼 수 있으므로 ConcurrentHashMap 유지하면서 덮어쓰기
         // 모든 스레드가 항상 같은 Map 인스턴스를 참조하니까 안전
+        log.info("[AirportInfoTool] API에서 가져온 데이터로 공항 목록 캐시를 업데이트합니다.");
         this.airportCodeCache.clear(); // 기존 맵 비우기
         this.airportCodeCache.putAll(airportInfoResponseList.stream() // 기존 맵에 새 데이터 넣기
                 .collect(Collectors.toMap(
@@ -77,7 +78,10 @@ public class AirportInfoTool {
 
         // 캐시가 없으면 먼저 로드
         if (this.airportCodeCache.isEmpty()) { // ConcurrentHashMap으로 초기화 해 놨으니 null일수는 없음 (비었는지 체크)
+            log.info("[AirportInfoTool] 공항 목록 캐시가 비어있습니다. API 호출하여 캐싱합니다.");
             this.getAirportList();
+        } else {
+            log.info("[AirportInfoTool] 공항 목록 캐시가 이미 존재합니다. 캐시에서 조회합니다.");
         }
 
         String airportCode = this.airportCodeCache.get(airportName);

@@ -18,17 +18,14 @@ public record FlightInfoResponse(
         @JsonProperty("airlineNm")
         String airlineName, // 항공사명 (예: 아시아나항공)
 
-        @JsonProperty("depTime")
-        String departureTime, // 출발 시간 (예: "09:55")
+        @JsonProperty("depPlandTime")
+        String departurePlanTime, // 출발 예정 시간 (YYYYMMDDHHMI) (숫자로 넘어오는데 잭슨이 문자열로 잘 변환해주고 LLM이 잘 파싱해줌)
 
-        @JsonProperty("arrTime")
-        String arrivalTime, // 도착 시간 (예: "11:25")
+        @JsonProperty("arrPlandTime")
+        String arrivalPlanTime, // 도착 예정 시간 (YYYYMMDDHHMI) (숫자로 넘어오는데 잭슨이 문자열로 잘 변환해주고 LLM이 잘 파싱해줌)
 
         @JsonProperty("economyCharge")
         Integer economyCharge, // Economy 요금
-
-        @JsonProperty("depPlandTime")
-        String scheduleDate, // 스케줄 날짜 (YYYYMMDD)
 
         @JsonProperty("depAirportNm")
         String departureAirport, // 출발 공항명

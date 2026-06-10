@@ -14,4 +14,19 @@ GET http://localhost:8080/api/chat/ollama?question=10과20의합은얼마야
 GET https://apis.data.go.kr/1613000/DmstcFlightNvgInfo/GetArprtList?serviceKey=a2d1803a26b6a59e845ea6dec362ffd8256a65a640af5c791bae45d5eb99e220&_type=json
 
 ### LLM이 메시지를 보고 FlightSearchTool.searchFlightsByAirline Tool을 호출하는지 검증
-GET http://localhost:8080/api/chat/ollama?question=내일 광주에서 제주 가는 항공편 알려줘
+GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 항공편 알려줘
+
+### 공항 목록 알려줘
+GET http://localhost:8080/api/chat/ollama?question=공항 리스트 알려줘
+
+### 항공사 목록 알려줘
+GET http://localhost:8080/api/chat/ollama?question=항공사 리스트 알려줘
+
+### 공항 코드 조회
+GET http://localhost:8080/api/chat/gemini?question=광주 공항 코드가 뭐야?
+
+### 항공사 ID 조회
+GET http://localhost:8080/api/chat/ollama?question=아시아나항공 항공사 코드 알려줘
+
+### 테스트용
+GET https://apis.data.go.kr/1613000/DmstcFlightNvgInfo/GetFlightOpratInfoList?serviceKey=a2d1803a26b6a59e845ea6dec362ffd8256a65a640af5c791bae45d5eb99e220&depAirportId=NAARKJJ&arrAirportId=NAARKPC&depPlandTime=20260611&_type=json
