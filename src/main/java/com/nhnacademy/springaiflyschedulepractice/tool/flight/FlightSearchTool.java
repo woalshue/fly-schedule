@@ -1,6 +1,8 @@
 package com.nhnacademy.springaiflyschedulepractice.tool.flight;
 
 import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
+import com.nhnacademy.springaiflyschedulepractice.agent.DateParserAgent;
+import com.nhnacademy.springaiflyschedulepractice.agent.GroupingAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
@@ -9,12 +11,9 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 항공편 검색 MCP Tool
@@ -26,6 +25,8 @@ public class FlightSearchTool {
 
     private final ApiClientService apiClientService;
     private final AirportCodeAgent airportCodeAgent;
+    private final DateParserAgent dateParserAgent;
+    private final GroupingAgent groupingAgent;
 
     /**
      * 항공편을 검색하여 항공사별로 그룹핑
@@ -45,24 +46,22 @@ public class FlightSearchTool {
         log.info("[FlightSearchTool] MCP Tool 호출: searchFlightsByAirline(departure={}, arrival={}, date={})", departure, arrival, date);
 
         // 날짜 포맷 변환 ("내일" -> "20260310")
-        String formattedDate = this.parseDate(date);
-
+        String formattedDate = this.dateParserAgent.parseDate(date); // 위임
 
         // 공항 코드 변환 ("광주" -> "NAARKJJ")
         // AirportNotFoundException 터지면 ToolCallMonitoringAspect의 캐치 블락에서 ErrorHandlingCallback이 잡아서 메시지를 LLM에게 전달함
-        String depAirportId = this.airportCodeAgent.getAirportCode(departure);
+        String depAirportId = this.airportCodeAgent.getAirportCode(departure); // 위임
         String arrAirportId = this.airportCodeAgent.getAirportCode(arrival);
 
         // API 호출
         List<FlightInfoResponse> allFlights = this.apiClientService.getFlightSchedule(depAirportId, arrAirportId, formattedDate);
 
         // 항공사 별 그룹핑
-        Map<String, List<FlightInfoResponse>> groupedFlights = allFlights.stream()
-                .collect(Collectors.groupingBy(FlightInfoResponse::airlineName));
+        Map<String, List<FlightInfoResponse>> grouped = this.groupingAgent.groupByAirline(allFlights); // 위임
 
         // 항공사 별 최대 3편만 반환 (LLM 타임아웃 방지)
         Map<String, List<FlightInfoResponse>> limitedFlights = new HashMap<>();
-        groupedFlights.forEach((airline, flights) -> {
+        grouped.forEach((airline, flights) -> {
             if (flights.size() > 3) {
                 limitedFlights.put(airline, flights.subList(0, 3));
             } else {
@@ -75,27 +74,5 @@ public class FlightSearchTool {
                 limitedFlights.values().stream().mapToInt(List::size).sum());
 
         return limitedFlights;
-    }
-
-    /**
-     * 날짜 포맷 변환 헬퍼
-     * 별도의 Tool로 빼는 것이 옳을까 생각했지만, 빼지 않음
-     * 그 이유는, parseDate는 FlightSearchTool 내부에서만 쓰는 헬퍼이고 LLM이 직접 호출할 필요가 없음.
-     * 그리고 이미 DateTimeTool이 별도로 있음. Tool이 너무 잘게 쪼개지면 LLM이 여러 번 Tool을 호출해야 해서 응답이 느려질 수 있음
-     */
-    private String parseDate(String date) {
-
-        LocalDate today = LocalDate.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-        if ("내일".equals(date)) {
-            return today.plusDays(1).format(formatter);
-        } else if ("모레".equals(date)) {
-            return today.plusDays(2).format(formatter);
-        } else if (date.matches("\\d{4}-\\d{2}-\\d{2}")) {
-            return date.replace("-", "");
-        } else {
-            return today.format(formatter);
-        }
     }
 }

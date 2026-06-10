@@ -13,6 +13,7 @@ import java.util.Map;
 
 /**
  * 여러 에이전트를 조율하여 항공편 검색 및 추천 작업 수행
+ * 예외 발생 시 예외가 GlobalExceptionHandler로 전파됨
  */
 @Service
 @Slf4j
