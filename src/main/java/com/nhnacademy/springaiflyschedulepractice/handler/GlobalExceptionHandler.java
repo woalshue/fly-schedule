@@ -1,6 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.handler;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.error.ErrorResponse;
+import com.nhnacademy.springaiflyschedulepractice.exception.AirlineNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
 import com.nhnacademy.springaiflyschedulepractice.exception.InvalidDateFormatException;
@@ -40,6 +41,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAirportNotFoundException(AirportNotFoundException e) {
 
         log.error("[GlobalExceptionHandler] AirportNotFoundException: {}", e.getMessage(), e);
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND) // 404
+                .body(new ErrorResponse(e.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now()));
+    }
+
+    @ExceptionHandler(AirlineNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAirlineNotFoundException(AirlineNotFoundException e) {
+
+        log.error("[GlobalExceptionHandler] AirlineNotFoundException: {}", e.getMessage(), e);
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND) // 404
