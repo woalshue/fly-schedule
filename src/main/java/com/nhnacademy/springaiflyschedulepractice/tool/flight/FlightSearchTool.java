@@ -2,7 +2,6 @@ package com.nhnacademy.springaiflyschedulepractice.tool.flight;
 
 import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
-import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
