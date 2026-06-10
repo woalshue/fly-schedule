@@ -39,3 +39,12 @@ GET http://localhost:8080/api/agent/airport-code?input=광주
 
 ### AgentTestController.testAgentChaining
 GET http://localhost:8080/api/agent/chain?departure=광주&arrival=제주&date=내일
+
+### CoordinatorTestController.search
+GET http://localhost:8080/api/coordinator/search?departure=광주&arrival=제주&date=내일
+
+### CoordinatorTestController.searchWithTimeFilter
+GET http://localhost:8080/api/coordinator/search/time?departure=광주&arrival=제주&date=내일&afterTime=14:00
+
+### CoordinatorTestController.searchWithPriceFilter
+GET http://localhost:8080/api/coordinator/search/price?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
