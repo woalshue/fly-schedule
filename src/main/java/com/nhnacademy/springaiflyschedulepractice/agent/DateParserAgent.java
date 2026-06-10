@@ -17,7 +17,7 @@ import java.util.Objects;
  * 특정 도메인(날짜, 공항코드 등)에 특화된 컴포넌트
  * Spring의 @Service, @Component로 구현
  * 다른 에이저트/서비스에서 주입받아서 사용
- * 단일 책임 원칙 따름
+ * 단일 책임 원칙(SRP) 따름
  */
 @Service
 @Slf4j
@@ -56,7 +56,7 @@ public class DateParserAgent {
             return normalized;
         }
 
-        normalized = normalized.toLowerCase();
+        normalized = normalized.toLowerCase(); // 한글은 상관없는데 영어라면 TOMORROW -> tomorrow
 
         LocalDate today = LocalDate.now();
 
@@ -70,7 +70,7 @@ public class DateParserAgent {
         } else if ("글피".equals(normalized)) {
             return today.plusDays(3).format(API_DATE_FORMATTER);
         } else {
-            return this.parseSpecificDate(dateInput); // 헬퍼 호출
+            return this.parseSpecificDate(normalized); // 헬퍼 호출
         }
     }
 

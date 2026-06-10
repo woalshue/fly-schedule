@@ -1,6 +1,8 @@
 package com.nhnacademy.springaiflyschedulepractice.tool.flight;
 
+import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +26,7 @@ import java.util.stream.Collectors;
 public class FlightSearchTool {
 
     private final ApiClientService apiClientService;
-    private final AirportInfoTool airportInfoTool;
+    private final AirportCodeAgent airportCodeAgent;
 
     /**
      * 항공편을 검색하여 항공사별로 그룹핑
@@ -46,9 +48,11 @@ public class FlightSearchTool {
         // 날짜 포맷 변환 ("내일" -> "20260310")
         String formattedDate = this.parseDate(date);
 
+
         // 공항 코드 변환 ("광주" -> "NAARKJJ")
-        String depAirportId = this.airportInfoTool.getAirportCode(departure);
-        String arrAirportId = this.airportInfoTool.getAirportCode(arrival);
+        // AirportNotFoundException 터지면 ToolCallMonitoringAspect의 캐치 블락에서 ErrorHandlingCallback이 잡아서 메시지를 LLM에게 전달함
+        String depAirportId = this.airportCodeAgent.getAirportCode(departure);
+        String arrAirportId = this.airportCodeAgent.getAirportCode(arrival);
 
         // API 호출
         List<FlightInfoResponse> allFlights = this.apiClientService.getFlightSchedule(depAirportId, arrAirportId, formattedDate);

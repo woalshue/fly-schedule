@@ -1,6 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.handler;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.error.ErrorResponse;
+import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
 import com.nhnacademy.springaiflyschedulepractice.exception.InvalidDateFormatException;
 import lombok.extern.slf4j.Slf4j;
@@ -35,13 +36,23 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(e.getMessage(), HttpStatus.BAD_REQUEST.value(), LocalDateTime.now()));
     }
 
+    @ExceptionHandler(AirportNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAirportNotFoundException(AirportNotFoundException e) {
+
+        log.error("[GlobalExceptionHandler] AirportNotFoundException: {}", e.getMessage(), e);
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND) // 404
+                .body(new ErrorResponse(e.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now()));
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException e) {
 
         log.error("[GlobalExceptionHandler] RuntimeException: {}", e.getMessage(), e);
 
         return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .status(HttpStatus.INTERNAL_SERVER_ERROR) // 500
                 .body(new ErrorResponse(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR.value(), LocalDateTime.now()));
     }
 }
