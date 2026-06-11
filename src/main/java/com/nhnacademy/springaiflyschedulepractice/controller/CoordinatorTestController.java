@@ -86,7 +86,7 @@ public class CoordinatorTestController {
      * 범위 가격 필터 테스트
      * GET /api/coordinator/search/price?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
      */
-    @GetMapping("/search/price")
+    @GetMapping("/search/price/range")
     public String searchWithPriceRangeFilter(
             @RequestParam String departure,
             @RequestParam String arrival,

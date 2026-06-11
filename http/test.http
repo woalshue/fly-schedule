@@ -43,11 +43,11 @@ GET http://localhost:8080/api/agent/chain?departure=광주&arrival=제주&date=�
 ### CoordinatorTestController.search
 GET http://localhost:8080/api/coordinator/search?departure=광주&arrival=제주&date=내일
 
-### CoordinatorTestController.searchWithTimeFilter
-GET http://localhost:8080/api/coordinator/search/time?departure=광주&arrival=제주&date=내일&afterTime=14:00
+### CoordinatorTestController.searchWithTimeAfterFilter
+GET http://localhost:8080/api/coordinator/search/time/after?departure=광주&arrival=제주&date=내일&afterTime=14:00
 
-### CoordinatorTestController.searchWithPriceFilter
-GET http://localhost:8080/api/coordinator/search/price?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
+### CoordinatorTestController.searchWithPriceRangeFilter
+GET http://localhost:8080/api/coordinator/search/price/range?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
 
 ### 14시 이후 항공편
 GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 항공편 중에 14시 이후 것만 알려줘

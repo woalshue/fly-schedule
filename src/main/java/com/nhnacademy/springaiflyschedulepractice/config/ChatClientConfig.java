@@ -43,4 +43,21 @@ public class ChatClientConfig {
                 .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
                 .build();
     }
+
+    /**
+     * Tool 없는 순수 클라이언트를 별도 Bean으로 (LlmAnalysisService에서 사용 위해) (툴 콜링 X)
+     */
+    @Bean
+    public ChatClient ollamaPureChatClient(@Qualifier("ollamaChatModel") ChatModel ollamaChatModel) {
+
+        return ChatClient.builder(ollamaChatModel)
+                .build();
+    }
+
+    @Bean
+    public ChatClient geminiPureChatClient(@Qualifier("googleGenAiChatModel") ChatModel geminiChatModel) {
+
+        return ChatClient.builder(geminiChatModel)
+                .build();
+    }
 }
