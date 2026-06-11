@@ -43,9 +43,12 @@ public class ChatController {
     // GET /api/chat/gemini?question=안녕
     @GetMapping("/gemini")
     public ResponseEntity<ChatResponse> askGemini(@RequestParam String question,
-                            @RequestParam(required = false) String conversationId) {
+                                                  @RequestParam(required = false) String conversationId) {
 
-        String convId = conversationId != null ? conversationId : UUID.randomUUID().toString();
+        String convId = Objects.nonNull(conversationId)
+                ? conversationId
+                : UUID.randomUUID().toString();
+
         String answer = this.chatService.askGemini(question, convId);
 
         return ResponseEntity
