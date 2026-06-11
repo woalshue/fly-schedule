@@ -47,14 +47,14 @@ public class CoordinatorTestController {
     }
 
     /**
-     * 시간 필터 테스트
+     * 시간 이후 필터 테스트
      * GET /api/coordinator/search/time?departure=광주&arrival=제주&date=내일&afterTime=14:00
      */
-    @GetMapping("/search/time")
-    public String searchWithTimeFilter(@RequestParam String departure,
-                                       @RequestParam String arrival,
-                                       @RequestParam String date,
-                                       @RequestParam String afterTime) {
+    @GetMapping("/search/time/after")
+    public String searchWithTimeAfterFilter(@RequestParam String departure,
+                                            @RequestParam String arrival,
+                                            @RequestParam String date,
+                                            @RequestParam String afterTime) {
 
         Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateTimeAfterFilterSearch(departure, arrival, date, afterTime);
 
@@ -65,11 +65,29 @@ public class CoordinatorTestController {
     }
 
     /**
-     * 가격 필터 테스트
+     * 시간 이전 필터 테스트
+     * GET /api/coordinator/search/time/before?departure=광주&arrival=제주&date=내일&beforeTime=14:00
+     */
+    @GetMapping("/search/time/before")
+    public String searchWithTimeBeforeFilter(@RequestParam String departure,
+                                             @RequestParam String arrival,
+                                             @RequestParam String date,
+                                             @RequestParam String beforeTime) {
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateTimeBeforeFilterSearch(departure, arrival, date, beforeTime);
+
+        return "시간 필터 결과 (" + beforeTime + " 이전):\n\n" +
+                result.values().stream()
+                        .mapToInt(List::size)
+                        .sum() + "편의 항공편이 있습니다.";
+    }
+
+    /**
+     * 범위 가격 필터 테스트
      * GET /api/coordinator/search/price?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
      */
     @GetMapping("/search/price")
-    public String searchWithPriceFilter(
+    public String searchWithPriceRangeFilter(
             @RequestParam String departure,
             @RequestParam String arrival,
             @RequestParam String date,
@@ -79,6 +97,42 @@ public class CoordinatorTestController {
         Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinatePriceRangeFilterSearch(departure, arrival, date, minPrice, maxPrice);
 
         return "가격 필터 결과 (" + minPrice + "~" + maxPrice + "원):\n\n" +
+                result.values().stream()
+                        .mapToInt(List::size)
+                        .sum() + "편의 항공편이 있습니다.";
+    }
+
+    /**
+     * 최소 가격 필터 테스트
+     * GET /api/coordinator/search/price/min?departure=광주&arrival=제주&date=내일&minPrice=30000
+     */
+    @GetMapping("/search/price/min")
+    public String searchWithMinPriceFilter(@RequestParam String departure,
+                                           @RequestParam String arrival,
+                                           @RequestParam String date,
+                                           @RequestParam Integer minPrice) {
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateMinPriceFilterSearch(departure, arrival, date, minPrice);
+
+        return "최소 가격 필터 결과 (" + minPrice + "원 이상):\n\n" +
+                result.values().stream()
+                        .mapToInt(List::size)
+                        .sum() + "편의 항공편이 있습니다.";
+    }
+
+    /**
+     * 최대 가격 필터 테스트
+     * GET /api/coordinator/search/price/max?departure=광주&arrival=제주&date=내일&maxPrice=70000
+     */
+    @GetMapping("/search/price/max")
+    public String searchWithMaxPriceFilter(@RequestParam String departure,
+                                           @RequestParam String arrival,
+                                           @RequestParam String date,
+                                           @RequestParam Integer maxPrice) {
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateMaxPriceFilterSearch(departure, arrival, date, maxPrice);
+
+        return "최대 가격 필터 결과 (" + maxPrice + "원 이하):\n\n" +
                 result.values().stream()
                         .mapToInt(List::size)
                         .sum() + "편의 항공편이 있습니다.";
