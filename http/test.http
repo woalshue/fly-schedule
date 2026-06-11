@@ -48,3 +48,12 @@ GET http://localhost:8080/api/coordinator/search/time?departure=광주&arrival=�
 
 ### CoordinatorTestController.searchWithPriceFilter
 GET http://localhost:8080/api/coordinator/search/price?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
+
+### 14시 이후 항공편
+GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 항공편 중에 14시 이후 것만 알려줘
+
+### 5만원 이하 항공편
+GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 5만원 이하 항공편 알려줘
+
+### 시간대별 그룹핑
+GET http://localhost:8080/api/chat/ollama?question=내일 광주에서 제주 가는 항공편을 시간대별로 알려줘

@@ -1,8 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.tool.flight;
 
-import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
-import com.nhnacademy.springaiflyschedulepractice.agent.DateParserAgent;
-import com.nhnacademy.springaiflyschedulepractice.agent.GroupingAgent;
+import com.nhnacademy.springaiflyschedulepractice.agent.*;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 항공편 검색 MCP Tool
@@ -26,6 +25,8 @@ public class FlightSearchTool {
     private final ApiClientService apiClientService;
     private final AirportCodeAgent airportCodeAgent;
     private final DateParserAgent dateParserAgent;
+    private final TimeFilterAgent timeFilterAgent;
+    private final PriceFilterAgent priceFilterAgent;
     private final GroupingAgent groupingAgent;
 
     /**
@@ -33,17 +34,25 @@ public class FlightSearchTool {
      */
     @Tool(description = """
             항공편을 검색하여 항공사별로 그룹핑하여 반환합니다.
-            출발 공항, 도착 공항, 날짜를 받아 항공사별로 정리된 항공편 목록을 제공합니다.
+            출발 공항, 도착 공항, 날짜는 필수입니다.
             날짜는 '내일', '모레', '2026-03-10' 형식을 지원합니다.
-            빠른 응답을 위해 항공사별 최대 3편만 반환합니다.
-            economyCharge(요금 정보)가 0(0원)인 경우 '요금 정보 없음'으로 표시하고 임의로 추측하지 마세요.
+            afterTime: 특정 시간 이후 항공편만 필터링 (예: 14:00), 필요 없으면 null
+            beforeTime: 특정 시간 이전 항공편만 필터링 (예: 18:00), 필요 없으면 null
+            minPrice: 최소 가격 필터 (예: 30000), 필요 없으면 null
+            maxPrice: 최대 가격 필터 (예: 70000), 필요 없으면 null
+            economyCharge가 0인 경우 '요금 정보 없음'으로 표시하고 임의로 추측하지 마세요.
             """)
     public Map<String, List<FlightInfoResponse>> searchFlightsByAirline(
             @ToolParam(description = "출발 공항 이름 (예: 광주, 김포, 제주)") String departure,
             @ToolParam(description = "도착 공항 이름 (예: 제주, 김포, 부산)") String arrival,
-            @ToolParam(description = "날짜 (예: 내일, 모레, 2026-03-10") String date) {
+            @ToolParam(description = "날짜 (예: 내일, 모레, 2026-03-10)") String date,
+            @ToolParam(description = "이 시간 이후 항공편만 (예: 14:00), 없으면 null") String afterTime,
+            @ToolParam(description = "이 시간 이전 항공편만 (예: 18:00), 없으면 null") String beforeTime,
+            @ToolParam(description = "최소 가격 (예: 30000), 없으면 null") Integer minPrice,
+            @ToolParam(description = "최대 가격 (예: 70000), 없으면 null") Integer maxPrice) {
 
-        log.info("[FlightSearchTool] MCP Tool 호출: searchFlightsByAirline(departure={}, arrival={}, date={})", departure, arrival, date);
+        log.info("[FlightSearchTool] searchFlightsByAirline(departure={}, arrival={}, date={}, afterTime={}, beforeTime={}, minPrice={}, maxPrice={})",
+                departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice);
 
         // 날짜 포맷 변환 ("내일" -> "20260310")
         String formattedDate = this.dateParserAgent.parseDate(date); // 위임
@@ -57,7 +66,24 @@ public class FlightSearchTool {
         List<FlightInfoResponse> allFlights = this.apiClientService.getFlightSchedule(depAirportId, arrAirportId, formattedDate);
 
         // 항공사 별 그룹핑
-        Map<String, List<FlightInfoResponse>> grouped = this.groupingAgent.groupByAirline(allFlights); // 위임
+        Map<String, List<FlightInfoResponse>> grouped = this.groupingAgent.groupByAirline(allFlights);
+
+        // 시간 필터 (선택적)
+        if (Objects.nonNull(afterTime)) {
+            grouped = this.timeFilterAgent.filterAfterTime(grouped, afterTime);
+        }
+        if (Objects.nonNull(beforeTime)) {
+            grouped = this.timeFilterAgent.filterBeforeTime(grouped, beforeTime);
+        }
+
+        // 가격 필터 (선택적)
+        if (Objects.nonNull(minPrice) && Objects.nonNull(maxPrice)) {
+            grouped = this.priceFilterAgent.filterByPriceRange(grouped, minPrice, maxPrice);
+        } else if (Objects.nonNull(minPrice)) {
+            grouped = this.priceFilterAgent.filterByMinPrice(grouped, minPrice);
+        } else if (Objects.nonNull(maxPrice)) {
+            grouped = this.priceFilterAgent.filterByMaxPrice(grouped, maxPrice);
+        }
 
         // 항공사 별 최대 3편만 반환 (LLM 타임아웃 방지)
         Map<String, List<FlightInfoResponse>> limitedFlights = new HashMap<>();
@@ -69,7 +95,7 @@ public class FlightSearchTool {
             }
         });
 
-        log.info("MCP Tool 응답: {}개 항공사, {}편",
+        log.info("[FlightSearchTool] MCP Tool 응답: {}개 항공사, {}편",
                 limitedFlights.size(),
                 limitedFlights.values().stream().mapToInt(List::size).sum());
 

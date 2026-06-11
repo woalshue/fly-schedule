@@ -31,7 +31,9 @@ public class PriceFilterAgent {
 
         log.info("[PriceFilterAgent] 최소 가격 필터링 시작 ({}원 이상)", minPrice);
         return filter(grouped, flight ->
-                Objects.nonNull(flight.economyCharge()) && flight.economyCharge() >= minPrice);
+                Objects.nonNull(flight.economyCharge())
+                        && flight.economyCharge() > 0
+                        && flight.economyCharge() >= minPrice);
     }
 
     /**
@@ -46,7 +48,9 @@ public class PriceFilterAgent {
 
         log.info("[PriceFilterAgent] 최대 가격 필터링 시작 ({}원 이하)", maxPrice);
         return filter(grouped, flight ->
-                Objects.nonNull(flight.economyCharge()) && flight.economyCharge() <= maxPrice);
+                Objects.nonNull(flight.economyCharge())
+                        && flight.economyCharge() > 0
+                        && flight.economyCharge() <= maxPrice);
     }
 
     /**
@@ -62,7 +66,8 @@ public class PriceFilterAgent {
 
         log.info("[PriceFilterAgent] 가격 범위 필터링 시작 ({}원 ~ {}원)", minPrice, maxPrice);
         return filter(grouped, flight -> // 이 조건을 각 항공편에 적용
-                Objects.nonNull(flight.economyCharge()) // 요금 정보 존재하고
+                Objects.nonNull(flight.economyCharge()) // 요금 정보가 존재하고
+                        && flight.economyCharge() > 0 // 요금 정보가 0보다 커야 하고 (요금 정보 없음 제외 위해)
                         && flight.economyCharge() >= minPrice // minPrice 이상이고
                         && flight.economyCharge() <= maxPrice); // maxPrice 이하
     }
