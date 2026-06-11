@@ -11,6 +11,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 시간 필터 MCP Tool
+ */
 @Component
 @Slf4j
 @RequiredArgsConstructor
