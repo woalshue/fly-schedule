@@ -90,3 +90,6 @@ GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 �
 
 ### 대화 저장하는지 테스트 - 응답에서 받은 conversationId로 두 번째 질문
 GET http://localhost:8080/api/chat/gemini?question=14시 이후 것만 보여줘&conversationId=7cb28c03-1d9c-4077-8842-b881c764f801
+
+### 테스트
+GET http://localhost:8080/css/style.css

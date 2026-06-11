@@ -30,15 +30,15 @@ public class NaturalLanguageOrchestrationService {
      * @param message 자연어 메시지
      * @return 항공사별 그룹핑된 항공편
      */
-    public Map<String, List<FlightInfoResponse>> orchestrateFlightSearch(String message) {
+    public Map<String, List<FlightInfoResponse>> orchestrateFlightSearch(String message, String model) {
 
-        log.info("[NaturalLanguageOrchestrationService] 자연어 항공편 검색 시작 - 메시지: {}", message);
+        log.info("[NaturalLanguageOrchestrationService] 자연어 항공편 검색 시작 - 메시지: {}, 모델: {}", message, model);
 
         // 단계 1: LLM으로 파라미터 추출
         log.info("[NaturalLanguageOrchestrationService] LLM 파라미터 추출");
-        Map<String, Object> params = this.llmAnalysisService.extractFlightSearchParams(message);
+        Map<String, Object> params = this.llmAnalysisService.extractFlightSearchParams(message, model);
 
-        if (params.isEmpty()) {
+        if (Objects.isNull(params) || params.isEmpty()) {
             log.error("[NaturalLanguageOrchestrationService] 파라미터 추출 실패");
             return Map.of(); // 빈 Map 리턴
         }

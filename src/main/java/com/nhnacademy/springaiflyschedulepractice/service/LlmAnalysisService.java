@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * LLM을 통한 자연어 파라미터 추출 서비스
@@ -17,19 +18,26 @@ import java.util.Map;
 @Slf4j
 public class LlmAnalysisService {
 
-    private final ChatClient pureChatClient;
+    private final ChatClient ollamaPureChatClient;
+    private final ChatClient geminiPureChatClient;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // 모델 갈아끼우고 싶으면 퀄리파이어만 바꿔주면 됨
-    public LlmAnalysisService(@Qualifier("geminiPureChatClient") ChatClient pureChatClient) {
-        this.pureChatClient = pureChatClient;
+    public LlmAnalysisService(@Qualifier("geminiPureChatClient") ChatClient geminiPureChatClient,
+                              @Qualifier("ollamaPureChatClient") ChatClient ollamaPureChatClient) {
+
+        this.ollamaPureChatClient = ollamaPureChatClient;
+        this.geminiPureChatClient = geminiPureChatClient;
     }
 
+    public Map<String, Object> extractFlightSearchParams(String message, String model) {
 
-    public Map<String, Object> extractFlightSearchParams(String message) {
+        ChatClient client = "ollama".equals(model)
+                ? this.ollamaPureChatClient
+                : this.geminiPureChatClient;
 
-        log.info("[LlmAnalysisService] 파라미터 추출 시작: {}", message);
+        log.info("[LlmAnalysisService] 파라미터 추출 시작 (message: {}, model: {})", message, model);
 
         String systemPrompt = """
                 너는 항공편 검색 파라미터 추출 전문가야.
@@ -48,17 +56,29 @@ public class LlmAnalysisService {
                 """;
 
         try {
-            String response = this.pureChatClient.prompt()
+            String response = client.prompt()
                     .system(systemPrompt)
                     .user(message)
                     .call()
                     .content();
 
+            if (Objects.isNull(response) || response.isBlank()) {
+                log.warn("[LlmAnalysisService] LLM 응답 null");
+                return Map.of(); // 빈 Map 리턴
+            }
+
             log.info("[LlmAnalysisService] LLM 응답: {}", response);
+
+            // JSON 파싱 전처리
+            // LLM이 마크다운 코드블록으로 감싸서 응답하므로 정규표현식으로 코드블록 제거
+            String cleanedResponse = response
+                    .replaceAll("(?s)```json\\s*", "")
+                    .replaceAll("(?s)```\\s*", "")
+                    .trim();
 
             // JSON 파싱
             Map<String, Object> params = this.objectMapper.readValue(
-                    response,
+                    cleanedResponse,
                     new TypeReference<Map<String, Object>>() {
                     }
             );

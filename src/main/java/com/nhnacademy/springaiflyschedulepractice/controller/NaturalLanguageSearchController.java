@@ -35,6 +35,7 @@ public class NaturalLanguageSearchController {
     public NaturalLanguageResponse search(@RequestBody Map<String, String> request) {
 
         String message = request.get("message");
+        String model = request.getOrDefault("model", "ollama"); // 기본값: Ollama
 
         if (Objects.isNull(message) || message.isBlank()) {
             return new NaturalLanguageResponse(false, "메시지를 입력해주세요", null);
@@ -42,7 +43,7 @@ public class NaturalLanguageSearchController {
 
         log.info("[NaturalLanguageSearchController] 자연어 검색 요청: {}", message);
 
-        Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch(message);
+        Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch(message, model);
 
         if (result.isEmpty()) {
             return new NaturalLanguageResponse(false, "항공편을 찾을 수 없습니다", null);
