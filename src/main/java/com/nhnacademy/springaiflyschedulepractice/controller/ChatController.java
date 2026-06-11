@@ -13,10 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * 테스트 용도 컨트롤러
- * SimpleChatService를 통해 올라마 혹은 제미나이에게 질문 가능
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/chat")
