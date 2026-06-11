@@ -20,7 +20,7 @@ import org.springframework.util.StopWatch;
 @Slf4j
 public class ElapsedTimeAspect {
 
-    @Pointcut("execution(* com.nhnacademy.springaiflyschedulepractice.service.SimpleChatService.*(..))")
+    @Pointcut("execution(* com.nhnacademy.springaiflyschedulepractice.service.ChatService.*(..))")
     public void cut() {
 
     }
