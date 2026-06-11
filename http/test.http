@@ -60,3 +60,11 @@ GET http://localhost:8080/api/chat/ollama?question=내일 광주에서 제주 �
 
 ### 시간 + 가격 필터 복합
 GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 항공편 중에 14시 이후이면서 5만원 이하인 것만 보여줘
+
+### NaturalLanguageSearchController 기본 검색
+POST http://localhost:8080/api/nl-search/search
+Content-Type: application/json
+
+{
+  "message": "내일 광주에서 제주로 가는 항공편 알려줘"
+}

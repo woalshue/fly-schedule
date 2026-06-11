@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * 자연어 항공편 검색 오케스트레이션 서비스
+ * LLM 파라미터 추출 + A2A 에이전트 조율
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor
