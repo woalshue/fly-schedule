@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * LLM을 통한 자연어 파라미터 추출 서비스
- * 툴 콜링 없이 LLM을 파라미터 추출기로만 사용하는 형식임
+ * Tool Calling 없이 LLM을 파라미터 추출기로만 사용하는 형식임
  */
 @Service
 @Slf4j

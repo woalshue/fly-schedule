@@ -1,8 +1,5 @@
 package com.nhnacademy.springaiflyschedulepractice.orchestration;
 
-import com.nhnacademy.springaiflyschedulepractice.agent.FlightSearchAgent;
-import com.nhnacademy.springaiflyschedulepractice.agent.PriceFilterAgent;
-import com.nhnacademy.springaiflyschedulepractice.agent.TimeFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.LlmAnalysisService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +13,8 @@ import java.util.Objects;
 /**
  * 자연어 항공편 검색 오케스트레이션 서비스
  * LLM 파라미터 추출 + A2A 에이전트 조율
+ *
+ * NaturalLanguageOrchestrationService에서 직접 에이전트를 조율하는 대신, MultiAgentOrchestrator에 위임
  */
 @Service
 @Slf4j
@@ -23,9 +22,7 @@ import java.util.Objects;
 public class NaturalLanguageOrchestrationService {
 
     private final LlmAnalysisService llmAnalysisService;
-    private final FlightSearchAgent flightSearchAgent;
-    private final TimeFilterAgent timeFilterAgent;
-    private final PriceFilterAgent priceFilterAgent;
+    private final MultiAgentOrchestrator multiAgentOrchestrator; // 에이전트 직접 주입하지 않고 대신 (내부적으로 에이전트 3개 들고 있음)
 
     /**
      * 자연어 메시지를 분석해서 항공편을 검색
@@ -35,8 +32,7 @@ public class NaturalLanguageOrchestrationService {
      */
     public Map<String, List<FlightInfoResponse>> orchestrateFlightSearch(String message) {
 
-        log.info("[NaturalLanguageOrchestrationService] 자연어 항공편 검색 시작");
-        log.info("[NaturalLanguageOrchestrationService] 메시지: {}", message);
+        log.info("[NaturalLanguageOrchestrationService] 자연어 항공편 검색 시작 - 메시지: {}", message);
 
         // 단계 1: LLM으로 파라미터 추출
         log.info("[NaturalLanguageOrchestrationService] LLM 파라미터 추출");
@@ -62,34 +58,6 @@ public class NaturalLanguageOrchestrationService {
                 ? ((Number) params.get("maxPrice")).intValue()
                 : null;
 
-        // 단계 3: FlightSearchAgent로 검색
-        log.info("[NaturalLanguageOrchestrationService] 항공편 검색 (departure={}, arrival={}, date={})", departure, arrival, date);
-        Map<String, List<FlightInfoResponse>> grouped = this.flightSearchAgent.searchAndGroupByAirline(departure, arrival, date);
-
-        // 단계 4: 시간 필터링 (선택)
-        if (Objects.nonNull(afterTime)) {
-            log.info("[NaturalLanguageOrchestrationService] 시간 이후 필터링 ({})", afterTime);
-            grouped = this.timeFilterAgent.filterAfterTime(grouped, afterTime);
-        }
-        if (Objects.nonNull(beforeTime)) {
-            log.info("[NaturalLanguageOrchestrationService] 시간 이전 필터링 ({})", beforeTime);
-            grouped = this.timeFilterAgent.filterBeforeTime(grouped, beforeTime);
-        }
-
-        // 단계 5: 가격 필터링 (선택)
-        if (Objects.nonNull(minPrice) && Objects.nonNull(maxPrice)) {
-            log.info("[NaturalLanguageOrchestrationService] 가격 범위 필터링 ({}~{}원)", minPrice, maxPrice);
-            grouped = this.priceFilterAgent.filterByPriceRange(grouped, minPrice, maxPrice);
-        } else if (Objects.nonNull(minPrice)) {
-            log.info("[NaturalLanguageOrchestrationService] 최소 가격 필터링 ({}원 이상)", minPrice);
-            grouped = this.priceFilterAgent.filterByMinPrice(grouped, minPrice);
-        } else if (Objects.nonNull(maxPrice)) {
-            log.info("[NaturalLanguageOrchestrationService] 최대 가격 필터링 ({}원 이하)", maxPrice);
-            grouped = this.priceFilterAgent.filterByMaxPrice(grouped, maxPrice);
-        }
-
-        log.info("[NaturalLanguageOrchestrationService] 자연어 항공편 검색 완료 ({}개 항공사)", grouped.size());
-
-        return grouped;
+        return this.multiAgentOrchestrator.coordinateComplexSearch(departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice);
     }
 }

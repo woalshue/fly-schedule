@@ -1,4 +1,4 @@
-package com.nhnacademy.springaiflyschedulepractice.controller;
+package com.nhnacademy.springaiflyschedulepractice.controller.test;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.orchestration.MultiAgentOrchestrator;
@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 파라미터 직접 넣는 테스트용
+ */
 @RestController
 @RequestMapping("/api/coordinator")
 @RequiredArgsConstructor

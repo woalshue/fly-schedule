@@ -1,7 +1,5 @@
 package com.nhnacademy.springaiflyschedulepractice.dto.response;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.List;
 import java.util.Map;
 
@@ -10,12 +8,8 @@ import java.util.Map;
  */
 public record NaturalLanguageResponse(
 
-        @JsonProperty("success")
         boolean success,
-
-        @JsonProperty("message")
         String message,
-
-        @JsonProperty("result")
         Map<String, List<FlightInfoResponse>> data
-) {}
+) {
+}

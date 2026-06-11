@@ -10,10 +10,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 여러 에이전트를 조율하여 항공편 검색 및 추천 작업 수행
  * 예외 발생 시 예외가 GlobalExceptionHandler로 전파됨
+ *
+ * View에서 자연어 입력만 받으면 NaturalLanguageOrchestrationService가 에이전트 직접 조율하니까 필요 x (CoordinatorTestController에서만 사용)
  */
 @Service
 @Slf4j
@@ -112,5 +115,40 @@ public class MultiAgentOrchestrator {
         log.info("[MultiAgentOrchestrator] 최대 가격 필터 검색 조율 완료");
 
         return filtered;
+    }
+
+    /**
+     * 복합 조건 메서드
+     */
+    public Map<String, List<FlightInfoResponse>> coordinateComplexSearch(String departure, String arrival, String date, String afterTime, String beforeTime, Integer minPrice, Integer maxPrice) {
+
+        log.info("[MultiAgentOrchestrator] 복합 조건 검색 조율 시작 (departure={}, arrival={}, date={}, afterTime={}, beforeTime={}, minPrice={}, maxPrice={})", departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice);
+
+        Map<String, List<FlightInfoResponse>> result = this.flightSearchAgent.searchAndGroupByAirline(departure, arrival, date); // 항공편 검색하여 항공사별로 그룹핑
+
+        if(Objects.nonNull(afterTime)) {
+            log.info("[MultiAgentOrchestrator] 시간 이후 필터링 ({} 이후)", afterTime);
+            result = this.timeFilterAgent.filterAfterTime(result, afterTime);
+        }
+
+        if(Objects.nonNull(beforeTime)) {
+            log.info("[MultiAgentOrchestrator] 시간 이전 필터링 ({} 이전)", beforeTime);
+            result = this.timeFilterAgent.filterBeforeTime(result, beforeTime);
+        }
+
+        if(Objects.nonNull(minPrice) && Objects.nonNull(maxPrice)) {
+            log.info("[MultiAgentOrchestrator] 가격 범위 필터링 ({}원 ~ {}원)", minPrice, maxPrice);
+            result = this.priceFilterAgent.filterByPriceRange(result, minPrice, maxPrice);
+        } else if(Objects.nonNull(minPrice)) {
+            log.info("[MultiAgentOrchestrator] 최소 가격 필터링 ({}원 이상)", minPrice);
+            result = this.priceFilterAgent.filterByMinPrice(result, minPrice);
+        } else if(Objects.nonNull(maxPrice)) {
+            log.info("[MultiAgentOrchestrator] 최대 가격 필터링 ({}원 이하)", maxPrice);
+            result = this.priceFilterAgent.filterByMaxPrice(result, maxPrice);
+        }
+
+        log.info("[MultiAgentOrchestrator] 복합 조건 검색 조율 완료 ({}개 항공사)", result.size());
+
+        return result;
     }
 }

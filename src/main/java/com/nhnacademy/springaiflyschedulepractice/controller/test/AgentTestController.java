@@ -1,4 +1,4 @@
-package com.nhnacademy.springaiflyschedulepractice.controller;
+package com.nhnacademy.springaiflyschedulepractice.controller.test;
 
 import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.DateParserAgent;
