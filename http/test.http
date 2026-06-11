@@ -65,6 +65,22 @@ GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 �
 POST http://localhost:8080/api/nl-search/search
 Content-Type: application/json
 
-{
-  "message": "내일 광주에서 제주로 가는 항공편 알려줘"
-}
+{"message": "내일 광주에서 제주로 가는 항공편 알려줘"}
+
+### NaturalLanguageSearchController 시간 필터
+POST http://localhost:8080/api/nl-search/search
+Content-Type: application/json
+
+{"message": "오후 2시 이후로 광주에서 제주로 가는 항공편 알려줘"}
+
+### NaturalLanguageSearchController 가격 필터
+POST http://localhost:8080/api/nl-search/search
+Content-Type: application/json
+
+{"message": "5만원에서 7만원 사이의 광주에서 제주로 가는 항공편 알려줘"}
+
+### NaturalLanguageSearchController 복합 조건
+POST http://localhost:8080/api/nl-search/search
+Content-Type: application/json
+
+{"message": "내일 오후 2시 이후에 6만원 이하인 광주에서 제주 가는 항공편 알려줘"}

@@ -1,6 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.controller;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.response.NaturalLanguageResponse;
 import com.nhnacademy.springaiflyschedulepractice.orchestration.NaturalLanguageOrchestrationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,32 +32,22 @@ public class NaturalLanguageSearchController {
      * Body: {"message": "내일 오후 2시 이후 광주에서 제주로 가는 항공편 알려줘"}
      */
     @PostMapping("/search")
-    public Map<String, Object> search(@RequestBody Map<String, String> request) {
+    public NaturalLanguageResponse search(@RequestBody Map<String, String> request) {
 
         String message = request.get("message");
 
         if (Objects.isNull(message) || message.isBlank()) {
-            return Map.of(
-                    "success", false,
-                    "message", "메시지를 입력해주세요."
-            );
+            return new NaturalLanguageResponse(false, "메시지를 입력해주세요", null);
         }
 
-        log.info("[NaturalLanguageOrcheestrationService] 자연어 검색 요청: {}", message);
+        log.info("[NaturalLanguageSearchController] 자연어 검색 요청: {}", message);
 
         Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch(message);
 
         if (result.isEmpty()) {
-            return Map.of(
-                    "success", false,
-                    "message", "항공편을 찾을 수 없습니다."
-            );
+            return new NaturalLanguageResponse(false, "항공편을 찾을 수 없습니다", null);
         }
 
-        return Map.of(
-                "success", true,
-                "message", "검색 완료",
-                "data", result
-        );
+        return new NaturalLanguageResponse(true, "검색 완료",  result);
     }
 }
