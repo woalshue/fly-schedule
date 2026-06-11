@@ -92,5 +92,3 @@ public class ApiResponseWrapper<T> {
         private List<T> item; // 실제 배열 여기에 있음
     }
 }
-
-// 왜 제네릭 T 썼는지 자바독에 정리!!!!!

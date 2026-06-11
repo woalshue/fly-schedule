@@ -2,6 +2,11 @@ spring:
   application:
     name: spring-ai-fly-schedule-practice
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
   ai:
 
     # 올라마 설정 (로컬)
