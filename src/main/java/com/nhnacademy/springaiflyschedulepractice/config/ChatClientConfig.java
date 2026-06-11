@@ -2,9 +2,7 @@ package com.nhnacademy.springaiflyschedulepractice.config;
 
 import com.nhnacademy.springaiflyschedulepractice.tool.CalculatorTool;
 import com.nhnacademy.springaiflyschedulepractice.tool.DateTimeTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirlineInfoTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirportInfoTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.FlightSearchTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.flight.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -24,10 +22,14 @@ public class ChatClientConfig {
                                        DateTimeTool dateTimeTool,
                                        FlightSearchTool flightSearchTool,
                                        AirportInfoTool airportInfoTool,
-                                       AirlineInfoTool airlineInfoTool) {
+                                       AirlineInfoTool airlineInfoTool,
+                                       TimeFilterTool timeFilterTool,
+                                       PriceFilterTool priceFilterTool,
+                                       GroupingTool groupingTool) {
 
         return ChatClient.builder(ollamaChatModel)
-                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
+                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool,
+                        airlineInfoTool, timeFilterTool, priceFilterTool, groupingTool)
                 .build();
     }
 
@@ -37,10 +39,14 @@ public class ChatClientConfig {
                                        DateTimeTool dateTimeTool,
                                        FlightSearchTool flightSearchTool,
                                        AirportInfoTool airportInfoTool,
-                                       AirlineInfoTool airlineInfoTool) {
+                                       AirlineInfoTool airlineInfoTool,
+                                       TimeFilterTool timeFilterTool,
+                                       PriceFilterTool priceFilterTool,
+                                       GroupingTool groupingTool) {
 
         return ChatClient.builder(geminiChatModel)
-                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
+                .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool,
+                        airlineInfoTool, timeFilterTool, priceFilterTool, groupingTool)
                 .build();
     }
 }
