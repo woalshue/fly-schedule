@@ -5,6 +5,8 @@ import com.nhnacademy.springaiflyschedulepractice.dto.response.NaturalLanguageRe
 import com.nhnacademy.springaiflyschedulepractice.orchestration.NaturalLanguageOrchestrationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,13 +34,15 @@ public class NaturalLanguageSearchController {
      * Body: {"message": "내일 오후 2시 이후 광주에서 제주로 가는 항공편 알려줘"}
      */
     @PostMapping("/search")
-    public NaturalLanguageResponse search(@RequestBody Map<String, String> request) {
+    public ResponseEntity<NaturalLanguageResponse> search(@RequestBody Map<String, String> request) {
 
         String message = request.get("message");
         String model = request.getOrDefault("model", "ollama"); // 기본값: Ollama
 
         if (Objects.isNull(message) || message.isBlank()) {
-            return new NaturalLanguageResponse(false, "메시지를 입력해주세요", null);
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new NaturalLanguageResponse(false, "메시지를 입력해주세요", null));
         }
 
         log.info("[NaturalLanguageSearchController] 자연어 검색 요청: {}", message);
@@ -46,9 +50,13 @@ public class NaturalLanguageSearchController {
         Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch(message, model);
 
         if (result.isEmpty()) {
-            return new NaturalLanguageResponse(false, "항공편을 찾을 수 없습니다", null);
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(new NaturalLanguageResponse(false, "항공편을 찾을 수 없습니다", null));
         }
 
-        return new NaturalLanguageResponse(true, "검색 완료",  result);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new NaturalLanguageResponse(true, "검색 완료", result));
     }
 }
