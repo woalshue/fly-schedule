@@ -6,11 +6,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
  * 그룹핑 A2A 에이전트
- * 항공편을 다양한 기준으로 항공사별로 그룹핑
+ * 항공편을 다양한 기준으로 그룹핑
  */
 @Service
 @Slf4j
@@ -23,6 +24,11 @@ public class GroupingAgent {
      * @return 항공사별로 그룹핑된 항공편
      */
     public Map<String, List<FlightInfoResponse>> groupByAirline(List<FlightInfoResponse> flightInfoResponseList) {
+
+        if (Objects.isNull(flightInfoResponseList) || flightInfoResponseList.isEmpty()) {
+            log.info("[GroupingAgent] 항공편 목록이 null이거나 비어있습니다.");
+            return Map.of();
+        }
 
         log.info("[GroupingAgent] 항공사별 그룹핑 시작 ({}편)", flightInfoResponseList.size());
 
@@ -47,6 +53,11 @@ public class GroupingAgent {
      */
     public Map<String, List<FlightInfoResponse>> groupByTimeSlot(List<FlightInfoResponse> flightInfoResponseList) {
 
+        if (Objects.isNull(flightInfoResponseList) || flightInfoResponseList.isEmpty()) {
+            log.info("[GroupingAgent] 항공편 목록이 null이거나 비어있습니다.");
+            return Map.of();
+        }
+
         log.info("[GroupingAgent] 시간대별 그룹핑 시작 ({}편)", flightInfoResponseList.size());
 
         return flightInfoResponseList.stream()
@@ -55,9 +66,9 @@ public class GroupingAgent {
                     // YYYYMMDDHHMI에서 HH 추출 (인덱스 8 ~ 10)
                     int hour = Integer.parseInt(flightInfoResponse.departurePlanTime().substring(8, 10));
 
-                    if(hour < 12) {
+                    if (hour < 12) {
                         return "오전";
-                    } else if(hour < 18) {
+                    } else if (hour < 18) {
                         return "오후";
                     } else {
                         return "저녁";
