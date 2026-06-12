@@ -75,8 +75,9 @@ class NaturalLanguageOrchestrationServiceTest {
 
         Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch("내일 광주에서 제주 가는 항공편", "ollama");
 
-        assertThat(result).hasSize(1);
-        assertThat(result).containsKey("아시아나항공");
+        assertThat(result)
+                .hasSize(1)
+                .containsKey("아시아나항공");
 
         verify(this.multiAgentOrchestrator, times(1)).coordinateComplexSearch("광주", "제주", "내일", null, null, null, null);
     }

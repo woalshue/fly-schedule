@@ -20,7 +20,6 @@ public class ChatController {
 
     private final ChatService chatService;
 
-    // GET /api/chat/ollama?question=안녕
     @GetMapping("/ollama")
     public ResponseEntity<ChatResponse> askOllama(@RequestParam String question,
                                                   @RequestParam(required = false) String conversationId) {
@@ -36,7 +35,6 @@ public class ChatController {
                 .body(new ChatResponse(convId, answer));
     }
 
-    // GET /api/chat/gemini?question=안녕
     @GetMapping("/gemini")
     public ResponseEntity<ChatResponse> askGemini(@RequestParam String question,
                                                   @RequestParam(required = false) String conversationId) {
