@@ -3,6 +3,11 @@ package com.nhnacademy.springaiflyschedulepractice.monitor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 
@@ -13,41 +18,6 @@ class PerformanceMonitorTest {
     @BeforeEach
     void setUp() {
         this.performanceMonitor = new PerformanceMonitor();
-    }
-
-    @Test
-    @DisplayName("Tool 호출 기록 (호출 횟수 증가 확인)")
-    void recordToolCallIncrementCallCountTest() {
-
-        this.performanceMonitor.recordToolCall("searchFlight", 100L);
-        this.performanceMonitor.recordToolCall("searchFlight", 200L);
-
-        assertThatCode(() -> this.performanceMonitor.printStatistics())
-                .doesNotThrowAnyException();
-    }
-
-    @Test
-    @DisplayName("Tool 호출 기록 (최소값 업데이트)")
-    void recordToolCallUpdateMinDurationTest() {
-
-        this.performanceMonitor.recordToolCall("searchFlight", 300L);
-        this.performanceMonitor.recordToolCall("searchFlight", 100L);
-        this.performanceMonitor.recordToolCall("searchFlight", 200L);
-
-        assertThatCode(() -> this.performanceMonitor.printStatistics())
-                .doesNotThrowAnyException();
-    }
-
-    @Test
-    @DisplayName("Tool 호출 기록 (최대값 업데이트)")
-    void recordToolCallUpdateMaxDurationTest() {
-
-        this.performanceMonitor.recordToolCall("searchFlight", 100L);
-        this.performanceMonitor.recordToolCall("searchFlight", 500L);
-        this.performanceMonitor.recordToolCall("searchFlight", 200L);
-
-        assertThatCode(() -> this.performanceMonitor.printStatistics())
-                .doesNotThrowAnyException();
     }
 
     @Test
@@ -68,5 +38,27 @@ class PerformanceMonitorTest {
 
         assertThatCode(() -> this.performanceMonitor.printStatistics())
                 .doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @DisplayName("Tool 호출 기록 (통계 정상 출력)")
+    @MethodSource("provideDurationScenarios")
+    void recordToolCallUpdateStatistics(long[] durations) {
+
+        for(long duration : durations) {
+            this.performanceMonitor.recordToolCall("searchFlights", duration);
+        }
+
+        assertThatCode(() -> this.performanceMonitor.printStatistics())
+                .doesNotThrowAnyException();
+    }
+
+    static Stream<Arguments> provideDurationScenarios() {
+
+        return Stream.of(
+                Arguments.of((Object) new long[]{100L, 200L}), // 호출 횟수
+                Arguments.of((Object) new long[]{300L, 100L, 200L}), // 최솟값
+                Arguments.of((Object) new long[]{100L, 500L, 200L}) // 최댓값
+        );
     }
 }
