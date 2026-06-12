@@ -61,15 +61,14 @@ class CachingCallbackTest {
 
     @Test
     @DisplayName("TTL 만료 시 널 리턴 후 캐시 제거")
-    void getCacheResultExpiredTTLReturnNull() throws InterruptedException {
+    void getCacheResultExpiredTTLReturnNull() {
 
-        when(this.cacheProperties.ttlMs()).thenReturn(1L); // 1ms TTL
+        when(this.cacheProperties.ttlMs()).thenReturn(-1L); // 음수로 설정해서 이미 만료된 상태로 저장
 
         Map<String, Object> args = Map.of("date", "내일");
         this.cachingCallback.afterToolCall("parseDate", args, "20260613");
 
-        Thread.sleep(10); // 만료될 때까지 대기
-
+        // TTL -1이라 저장 즉시 만료
         Object result = this.cachingCallback.getCacheResult("parseDate", args);
 
         assertThat(result).isNull();
