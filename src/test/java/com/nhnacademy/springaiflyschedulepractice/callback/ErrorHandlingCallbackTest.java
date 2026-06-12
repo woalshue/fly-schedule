@@ -28,11 +28,12 @@ class ErrorHandlingCallbackTest {
 
         assertThat(result).isInstanceOf(Map.class);
 
-        Map<?, ?> resultMap = (Map<?, ?>) result;
+        Map<String, Object> resultMap = (Map<String, Object>) result;
 
-        assertThat(resultMap.get("error")).isEqualTo(true);
-        assertThat(resultMap.get("message")).isEqualTo("알 수 없는 공항입니다: 논산");
-        assertThat(resultMap.get("toolName")).isEqualTo("getAirportCode");
+        assertThat(resultMap)
+                .containsEntry("error", true)
+                .containsEntry("message", "알 수 없는 공항입니다: 논산")
+                .containsEntry("toolName", "getAirportCode");
     }
 
     @Test
@@ -45,9 +46,9 @@ class ErrorHandlingCallbackTest {
 
         assertThat(result).isInstanceOf(Map.class);
 
-        Map<?, ?> resultMap = (Map<?, ?>) result;
+        Map<String, Object> resultMap = (Map<String, Object>) result;
 
-        assertThat(resultMap.get("error")).isEqualTo(true);
-        assertThat(resultMap.get("toolName")).isEqualTo("getAirportCode");
+        assertThat((Boolean) resultMap.get("error")).isTrue();
+        assertThat(resultMap).containsEntry("toolName", "getAirportCode");
     }
 }

@@ -68,36 +68,4 @@ public class LoggingCallback {
 
         log.info("========================================");
     }
-
-    // TODO 아직 활용 안 하고 있음. 차후에 서비스 만들면 적용하는 걸로.
-    /**
-     * LLM이 Tool의 결과를 받아서 최종 응답을 생성한 후 호출
-     *
-     * @param request
-     * @param response
-     * @param duration
-     */
-    public void onResponse(String request, ChatResponse response, long duration) {
-
-        log.info("========================================");
-        log.info(" <LLM 응답 생성 완료>");
-        log.info("요청: {}", request);
-        log.info("전체 실행 시간: {}ms ({}초)", duration, duration / 1000.0);
-
-        // Tool 호출 횟수 확인
-        if (Objects.nonNull(response) && Objects.nonNull(response.getMetadata())) {
-            ChatResponseMetadata metadata = response.getMetadata();
-            log.info("모델: {}", metadata.getModel()); // 어떤 모델이 응답했는지
-            log.info("토큰 사용량: {}", metadata.getUsage());
-        }
-
-        // 생성된 응답
-        if (Objects.nonNull(response) && !response.getResults().isEmpty()) {
-            Generation generation = response.getResults().get(0);
-            String content = generation.getOutput().getText();
-            log.info("응답: {}", content);
-        }
-
-        log.info("========================================");
-    }
 }

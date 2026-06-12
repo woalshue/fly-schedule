@@ -76,15 +76,4 @@ public class PerformanceMonitor {
 
         log.info("======================================================");
     }
-
-    /**
-     * 4개 Map 전부 비워서 통계 초기화 TODO 나중에 관리용 API 만들어서 연결하면 될듯
-     */
-    public void reset() {
-        callCounts.clear();
-        totalDurations.clear();
-        minDurations.clear();
-        maxDurations.clear();
-        log.info("성능 통계가 초기화되었습니다.");
-    }
 }
