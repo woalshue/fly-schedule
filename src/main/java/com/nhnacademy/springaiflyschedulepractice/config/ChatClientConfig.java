@@ -2,9 +2,9 @@ package com.nhnacademy.springaiflyschedulepractice.config;
 
 import com.nhnacademy.springaiflyschedulepractice.tool.CalculatorTool;
 import com.nhnacademy.springaiflyschedulepractice.tool.DateTimeTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirlineInfoTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.AirportInfoTool;
-import com.nhnacademy.springaiflyschedulepractice.tool.flight.FlightSearchTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.AirlineInfoTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.AirportInfoTool;
+import com.nhnacademy.springaiflyschedulepractice.tool.FlightSearchTool;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;

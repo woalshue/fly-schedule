@@ -1,4 +1,4 @@
-package com.nhnacademy.springaiflyschedulepractice.tool.flight;
+package com.nhnacademy.springaiflyschedulepractice.tool;
 
 import com.nhnacademy.springaiflyschedulepractice.agent.AirportCodeAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportInfoResponse;
