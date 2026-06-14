@@ -11,13 +11,28 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * LLM을 통한 자연어 파라미터 추출 서비스
- * Tool Calling 없이 LLM을 파라미터 추출기로만 사용하는 형식임
+ * LLM을 통해 자연어에서 파라미터를 추출하는 서비스
+ * Tool Calling 없이 LLM을 파라미터 추출기로만 사용하는 형식
+ *
+ * Tool Calling 방식과 다르게, 오케스트레이션 방식은 LLM이 직접 Tool 호출하지 않음
+ * 대신, LLM에게 '이 문장에서 검색 조건을 제이슨으로 뽑아줘' 라고 요청
+ * -> LLM이 제이슨으로 응답 {"departure": "광주", "arrival": "제주", ...}
+ * -> 그 제이슨을 파싱해서 Java 코드가 직접 에이전트들을 조율
+ *
+ * 즉, LLM은 '자연어 -> 파라미터' 변환기로만 쓰임
  */
 @Service
 @Slf4j
 public class LlmAnalysisService {
 
+    /**
+     * Pure ChatClient가 필요한 이유:
+     * 일반 gemini, ollama ChatClient는 Tool이 등록돼 있음
+     * -> LLM한테 JSON만 주라고 시켜도 중간에 막 Tool을 호출하려고 시도할 수 있음
+     * -> 그러면 파라미터 추출이라는 단순한 작업이 복잡해짐
+     * -> 그래서 Tool도 없고 대화 메모리도 없는 퓨어한 클라이언트 따로 만들었음
+     * (오직 시스템 프롬프트로 시킨 작업(제이슨 추출)만 하도록)
+     */
     private final ChatClient ollamaPureChatClient;
     private final ChatClient geminiPureChatClient;
 
@@ -33,6 +48,9 @@ public class LlmAnalysisService {
 
     public Map<String, Object> extractFlightSearchParams(String message, String model) {
 
+        /**
+         * 사용자가 오케스트레이션 방식을 사용하고자 할 때에도 모델을 선택할 수 있도록 하기 위해
+         */
         ChatClient client = "ollama".equals(model)
                 ? this.ollamaPureChatClient
                 : this.geminiPureChatClient;
@@ -70,7 +88,7 @@ public class LlmAnalysisService {
             log.info("[LlmAnalysisService] LLM 응답: {}", response);
 
             // JSON 파싱 전처리
-            // LLM이 마크다운 코드블록으로 감싸서 응답하므로 정규표현식으로 코드블록 제거
+            // LLM이 마크다운 코드블록으로 감싸서 응답하므로 정규표현식으로 코드블록 제거 (제미나이는 괜찮은데 올라마가..)
             String cleanedResponse = response
                     .replaceAll("(?s)```json\\s*", "")
                     .replaceAll("(?s)```\\s*", "")

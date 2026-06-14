@@ -23,6 +23,11 @@ public class ChatService {
 
         return this.ollamaChatClient.prompt() // 프롬프트 빌더 시작
                 .user(question) // 사용자 질문 설정
+                /**
+                 * conversationId 로 대화 세션을 구분
+                 * 같은 conversationId로 요청하면 이전 대화를 기억해서 문맥 유지
+                 * 다른 conversationId면 새 대화로 시작
+                 */
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call() // 올라마 호출 (동기, blocking)
                 .content(); // 응답 내용 리턴

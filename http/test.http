@@ -31,24 +31,6 @@ GET http://localhost:8080/api/chat/ollama?question=아시아나항공 항공사 
 ### API 응답 JSON 테스트용
 GET https://apis.data.go.kr/1613000/DmstcFlightNvgInfo/GetFlightOpratInfoList?serviceKey=a2d1803a26b6a59e845ea6dec362ffd8256a65a640af5c791bae45d5eb99e220&depAirportId=NAARKJJ&arrAirportId=NAARKPC&depPlandTime=20260611&_type=json
 
-### AgentTestController.testDateParser
-GET http://localhost:8080/api/agent/date-parse?input=내일
-
-### AgentTestController.testAirportCode
-GET http://localhost:8080/api/agent/airport-code?input=광주
-
-### AgentTestController.testAgentChaining
-GET http://localhost:8080/api/agent/chain?departure=광주&arrival=제주&date=내일
-
-### CoordinatorTestController.search
-GET http://localhost:8080/api/coordinator/search?departure=광주&arrival=제주&date=내일
-
-### CoordinatorTestController.searchWithTimeAfterFilter
-GET http://localhost:8080/api/coordinator/search/time/after?departure=광주&arrival=제주&date=내일&afterTime=14:00
-
-### CoordinatorTestController.searchWithPriceRangeFilter
-GET http://localhost:8080/api/coordinator/search/price/range?departure=광주&arrival=제주&date=내일&minPrice=30000&maxPrice=70000
-
 ### 14시 이후 항공편
 GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 가는 항공편 중에 14시 이후 것만 알려줘
 
@@ -90,6 +72,3 @@ GET http://localhost:8080/api/chat/gemini?question=내일 광주에서 제주 �
 
 ### 대화 저장하는지 테스트 - 응답에서 받은 conversationId로 두 번째 질문
 GET http://localhost:8080/api/chat/gemini?question=14시 이후 것만 보여줘&conversationId=7cb28c03-1d9c-4077-8842-b881c764f801
-
-### 테스트
-GET http://localhost:8080/css/style.css

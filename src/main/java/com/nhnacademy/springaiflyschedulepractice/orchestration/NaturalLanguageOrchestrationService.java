@@ -12,9 +12,10 @@ import java.util.Objects;
 
 /**
  * 자연어 항공편 검색 오케스트레이션 서비스
- * LLM 파라미터 추출 + A2A 에이전트 조율
+ * LLM 파라미터 추출 + A2A 에이전트 조율 위임
  *
- * NaturalLanguageOrchestrationService에서 직접 에이전트를 조율하는 대신, MultiAgentOrchestrator에 위임
+ * LlmAnalysisService: 자연어 -> 파라미터 (파라미터 추출)
+ * MultiAgentOrchestrator: 에이전트들 조율 위임
  */
 @Service
 @Slf4j
@@ -22,13 +23,14 @@ import java.util.Objects;
 public class NaturalLanguageOrchestrationService {
 
     private final LlmAnalysisService llmAnalysisService;
-    private final MultiAgentOrchestrator multiAgentOrchestrator; // 에이전트 직접 주입하지 않고 대신 (내부적으로 에이전트 3개 들고 있음)
+    private final MultiAgentOrchestrator multiAgentOrchestrator; // 에이전트 직접 주입하지 않고 위임 (내부적으로 에이전트 3개 들고 있음)
 
     /**
      * 자연어 메시지를 분석해서 항공편을 검색
      *
      * @param message 자연어 메시지
-     * @return 항공사별 그룹핑된 항공편
+     * @param model 사용할 LLM 모델
+     * @return 항공사 별 그룹핑된 항공편
      */
     public Map<String, List<FlightInfoResponse>> orchestrateFlightSearch(String message, String model) {
 

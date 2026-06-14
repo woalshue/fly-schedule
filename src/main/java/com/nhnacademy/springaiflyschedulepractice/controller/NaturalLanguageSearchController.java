@@ -1,5 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.controller;
 
+import com.nhnacademy.springaiflyschedulepractice.dto.request.NaturalLanguageRequest;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.NaturalLanguageResponse;
 import com.nhnacademy.springaiflyschedulepractice.orchestration.NaturalLanguageOrchestrationService;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * HTTP 진입점 (엔드포인트)
  * 자연어 항공편 검색 컨트롤러
  * LLM으로 파라미터 추출 + A2A 에이전트 조율
  */
@@ -31,13 +33,17 @@ public class NaturalLanguageSearchController {
     /**
      * 자연어 항공편 검색
      * POST /api/nl-search/search
-     * Body: {"message": "내일 오후 2시 이후 광주에서 제주로 가는 항공편 알려줘"}
+     * Body:
+     * {
+     * "message": "내일 오후 2시 이후 광주에서 제주로 가는 항공편 알려줘",
+     * "model": "ollama"
+     * }
      */
     @PostMapping("/search")
-    public ResponseEntity<NaturalLanguageResponse> search(@RequestBody Map<String, String> request) {
+    public ResponseEntity<NaturalLanguageResponse> search(@RequestBody NaturalLanguageRequest request) {
 
-        String message = request.get("message");
-        String model = request.getOrDefault("model", "ollama"); // 기본값: Ollama
+        String message = request.message();
+        String model = Objects.requireNonNullElse(request.model(), "ollama"); // 기본값 Ollama
 
         if (Objects.isNull(message) || message.isBlank()) {
             return ResponseEntity

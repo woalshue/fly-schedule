@@ -48,19 +48,6 @@ class MultiAgentOrchestratorTest {
     }
 
     @Test
-    @DisplayName("기본 검색 조율 성공")
-    void coordinateBasicSearchSuccessTest() {
-
-        when(this.flightSearchAgent.searchAndGroupByAirline("광주", "제주", "내일")).thenReturn(this.mockGrouped);
-
-        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateBasicSearch("광주", "제주", "내일");
-
-        assertThat(result).hasSize(2);
-
-        verify(this.flightSearchAgent, times(1)).searchAndGroupByAirline("광주", "제주", "내일");
-    }
-
-    @Test
     @DisplayName("복합 조건 검색 - 시간 이후 필터 적용")
     void coordinateComplexSearchWithAfterTimeTest() {
 

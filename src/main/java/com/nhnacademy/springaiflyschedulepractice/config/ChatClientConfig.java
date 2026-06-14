@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
@@ -29,6 +30,12 @@ public class ChatClientConfig {
     private final AirportInfoTool airportInfoTool;
     private final AirlineInfoTool airlineInfoTool;
 
+    /**
+     * ChatMemory Bean 생성
+     * InMemoryChatMemoryRepository: 대화 내용을 메모리(Map)에 저장하는 저장소
+     * MessageWindowChatMemory: 최근 20개 메시지만 유지하는 윈도우 방식
+     * 서버 재시작하면 날라감
+     */
     @Bean
     public ChatMemory chatMemory() {
 
@@ -77,9 +84,17 @@ public class ChatClientConfig {
 
         return ChatClient.builder(chatModel)
                 .defaultTools(calculatorTool, dateTimeTool, flightSearchTool, airportInfoTool, airlineInfoTool)
-                .defaultAdvisors(MessageChatMemoryAdvisor
-                        .builder(chatMemory)
-                        .build()
+                .defaultAdvisors(
+                        /**
+                         * MessageChatMemoryAdvisor를 ChatClient에 Advisor로 등록
+                         * Advisor는 LLM 호출 전후에 끼어드는 인터셉터 같은 것
+                         * 요청 전: 이전 대화 기록을 프롬프트에 자동으로 추가
+                         * 요청 후: 새 메시지를 메모리에 자동으로 저장
+                         */
+                        MessageChatMemoryAdvisor
+                                .builder(chatMemory)
+                                .build(),
+                        new SimpleLoggerAdvisor()
                 )
                 .build();
     }
