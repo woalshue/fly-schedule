@@ -106,8 +106,8 @@ class ApiClientServiceTest {
     void getAirportListSuccessTest() {
 
         List<AirportInfoResponse> mockAirports = List.of(
-                new AirportInfoResponse("NAARKJJ", "광주", null),
-                new AirportInfoResponse("NAARKPC", "제주", null)
+                new AirportInfoResponse("NAARKJJ", "광주"),
+                new AirportInfoResponse("NAARKPC", "제주")
         );
 
         when(this.responseSpec.body(any(ParameterizedTypeReference.class)))
@@ -146,8 +146,8 @@ class ApiClientServiceTest {
     void getAirlineListSuccessTest() {
 
         List<AirlineInfoResponse> mockAirlines = List.of(
-                new AirlineInfoResponse("AAR", "아시아나항공", null),
-                new AirlineInfoResponse("KAL", "대한항공", null)
+                new AirlineInfoResponse("AAR", "아시아나항공"),
+                new AirlineInfoResponse("KAL", "대한항공")
         );
 
         when(this.responseSpec.body(any(ParameterizedTypeReference.class)))

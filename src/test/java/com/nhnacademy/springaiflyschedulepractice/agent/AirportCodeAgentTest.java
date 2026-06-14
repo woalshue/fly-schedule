@@ -30,9 +30,9 @@ class AirportCodeAgentTest {
     @BeforeEach
     void setUp() {
         this.mockAirports = List.of(
-                new AirportInfoResponse("NAARKJJ", "광주", null),
-                new AirportInfoResponse("NAARKPC", "제주", null),
-                new AirportInfoResponse("NAARKSS", "김포", null)
+                new AirportInfoResponse("NAARKJJ", "광주"),
+                new AirportInfoResponse("NAARKPC", "제주"),
+                new AirportInfoResponse("NAARKSS", "김포")
         );
     }
 

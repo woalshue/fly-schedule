@@ -32,9 +32,9 @@ class AirlineIdAgentTest {
     void setUp() {
 
         this.mockAirlines = List.of(
-                new AirlineInfoResponse("AAR", "아시아나항공", null),
-                new AirlineInfoResponse("KAL", "대한항공", null),
-                new AirlineInfoResponse("JJA", "제주항공", null)
+                new AirlineInfoResponse("AAR", "아시아나항공"),
+                new AirlineInfoResponse("KAL", "대한항공"),
+                new AirlineInfoResponse("JJA", "제주항공")
         );
     }
 
