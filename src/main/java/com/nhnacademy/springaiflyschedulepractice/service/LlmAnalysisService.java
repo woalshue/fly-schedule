@@ -1,24 +1,21 @@
 package com.nhnacademy.springaiflyschedulepractice.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.Objects;
-
 /**
  * LLM을 통해 자연어에서 파라미터를 추출하는 서비스
  * Tool Calling 없이 LLM을 파라미터 추출기로만 사용하는 형식
- *
+ * <p>
  * Tool Calling 방식과 다르게, 오케스트레이션 방식은 LLM이 직접 Tool 호출하지 않음
  * 대신, LLM에게 '이 문장에서 검색 조건을 제이슨으로 뽑아줘' 라고 요청
  * -> LLM이 제이슨으로 응답 {"departure": "광주", "arrival": "제주", ...}
  * -> 그 제이슨을 파싱해서 Java 코드가 직접 에이전트들을 조율
- *
+ * <p>
  * 즉, LLM은 '자연어 -> 파라미터' 변환기로만 쓰임
  */
 @Service
@@ -36,8 +33,6 @@ public class LlmAnalysisService {
     private final ChatClient ollamaPureChatClient;
     private final ChatClient geminiPureChatClient;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
     // 모델 갈아끼우고 싶으면 퀄리파이어만 바꿔주면 됨
     public LlmAnalysisService(@Qualifier("geminiPureChatClient") ChatClient geminiPureChatClient,
                               @Qualifier("ollamaPureChatClient") ChatClient ollamaPureChatClient) {
@@ -46,7 +41,7 @@ public class LlmAnalysisService {
         this.geminiPureChatClient = geminiPureChatClient;
     }
 
-    public Map<String, Object> extractFlightSearchParams(String message, String model) {
+    public FlightSearchRequest extractFlightSearchParams(String message, String model) {
 
         /**
          * 사용자가 오케스트레이션 방식을 사용하고자 할 때에도 모델을 선택할 수 있도록 하기 위해
@@ -70,43 +65,21 @@ public class LlmAnalysisService {
                 - maxPrice: 최대 가격 (숫자만, 예: 70000)
                 
                 파라미터가 없으면 null로 설정해줘.
-                반드시 유효한 JSON만 반환해줘. 마크다운 코드블록 없이 순수 JSON만.
                 """;
 
         try {
-            String response = client.prompt()
+            FlightSearchRequest request = client.prompt()
                     .system(systemPrompt)
                     .user(message)
                     .call()
-                    .content();
+                    .entity(FlightSearchRequest.class);
 
-            if (Objects.isNull(response) || response.isBlank()) {
-                log.warn("[LlmAnalysisService] LLM 응답 null");
-                return Map.of(); // 빈 Map 리턴
-            }
+            log.info("[LlmAnalysisService] 추출된 파라미터: {}", request);
 
-            log.info("[LlmAnalysisService] LLM 응답: {}", response);
-
-            // JSON 파싱 전처리
-            // LLM이 마크다운 코드블록으로 감싸서 응답하므로 정규표현식으로 코드블록 제거 (제미나이는 괜찮은데 올라마가..)
-            String cleanedResponse = response
-                    .replaceAll("(?s)```json\\s*", "")
-                    .replaceAll("(?s)```\\s*", "")
-                    .trim();
-
-            // JSON 파싱
-            Map<String, Object> params = this.objectMapper.readValue(
-                    cleanedResponse,
-                    new TypeReference<Map<String, Object>>() {
-                    }
-            );
-
-            log.info("[LlmAnalysisService] 추출된 파라미터: {}", params);
-
-            return params;
+            return request;
         } catch (Exception e) {
             log.error("[LlmAnalysisService] 파라미터 추출 실패", e);
-            return Map.of(); // 빈 Map 리턴
+            return null;
         }
     }
 }
