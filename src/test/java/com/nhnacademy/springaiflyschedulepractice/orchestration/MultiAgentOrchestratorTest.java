@@ -3,6 +3,7 @@ package com.nhnacademy.springaiflyschedulepractice.orchestration;
 import com.nhnacademy.springaiflyschedulepractice.agent.FlightSearchAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.PriceFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.TimeFilterAgent;
+import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +61,9 @@ class MultiAgentOrchestratorTest {
         when(this.flightSearchAgent.searchAndGroupByAirline("광주", "제주", "내일")).thenReturn(this.mockGrouped);
         when(this.timeFilterAgent.filterAfterTime(this.mockGrouped, "14:00")).thenReturn(filteredResult);
 
-        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch("광주", "제주", "내일", "14:00", null, null, null);
+        FlightSearchRequest request = new FlightSearchRequest("광주", "제주", "내일", "14:00", null, null, null);
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch(request);
 
         assertThat(result).hasSize(1);
         assertThat(result).containsKey("아시아나항공");
@@ -80,7 +83,9 @@ class MultiAgentOrchestratorTest {
         when(this.flightSearchAgent.searchAndGroupByAirline("광주", "제주", "내일")).thenReturn(this.mockGrouped);
         when(this.priceFilterAgent.filterByPriceRange(this.mockGrouped, 40000, 49800)).thenReturn(filteredResult);
 
-        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch("광주", "제주", "내일", null, null, 40000, 49800);
+        FlightSearchRequest request = new FlightSearchRequest("광주", "제주", "내일", null, null, 40000, 49800);
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch(request);
 
         assertThat(result).containsKey("아시아나항공");
         assertThat(result).doesNotContainKey("대한항공");
@@ -107,7 +112,9 @@ class MultiAgentOrchestratorTest {
         when(this.timeFilterAgent.filterAfterTime(this.mockGrouped, "14:00")).thenReturn(timeFiltered);
         when(this.priceFilterAgent.filterByPriceRange(timeFiltered, 40000, 50000)).thenReturn(priceFiltered);
 
-        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch("광주", "제주", "내일", "14:00", null, 40000, 50000);
+        FlightSearchRequest request = new FlightSearchRequest("광주", "제주", "내일", "14:00", null, 40000, 50000);
+
+        Map<String, List<FlightInfoResponse>> result = this.orchestrator.coordinateComplexSearch(request);
 
         assertThat(result).hasSize(1);
 

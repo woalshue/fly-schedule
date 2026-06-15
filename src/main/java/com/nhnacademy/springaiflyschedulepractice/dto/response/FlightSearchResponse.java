@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * NaturalLanguageSearchController에서 응답 DTO로 사용
+ * NaturalLanguageSearchController, FlightSearchController 에서 응답 DTO로 사용
  */
-public record NaturalLanguageResponse(
+public record FlightSearchResponse(
 
         boolean success,
         String message,

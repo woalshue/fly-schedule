@@ -1,5 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.orchestration;
 
+import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.LlmAnalysisService;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,8 @@ public class NaturalLanguageOrchestrationService {
                 ? ((Number) params.get("maxPrice")).intValue()
                 : null;
 
-        return this.multiAgentOrchestrator.coordinateComplexSearch(departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice);
+        FlightSearchRequest request = new FlightSearchRequest(departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice);
+
+        return this.multiAgentOrchestrator.coordinateComplexSearch(request);
     }
 }

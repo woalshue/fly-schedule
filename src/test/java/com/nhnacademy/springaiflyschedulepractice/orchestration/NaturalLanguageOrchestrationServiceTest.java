@@ -1,5 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.orchestration;
 
+import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.LlmAnalysisService;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,7 @@ class NaturalLanguageOrchestrationServiceTest {
 
         assertThat(result).isEmpty();
 
-        verify(this.multiAgentOrchestrator, never()).coordinateComplexSearch(any(), any(), any(), any(), any(), any(), any());
+        verify(this.multiAgentOrchestrator, never()).coordinateComplexSearch(any(FlightSearchRequest.class));
     }
 
     @Test
@@ -51,7 +52,7 @@ class NaturalLanguageOrchestrationServiceTest {
 
         assertThat(result).isEmpty();
 
-        verify(this.multiAgentOrchestrator, never()).coordinateComplexSearch(any(), any(), any(), any(), any(), any(), any());
+        verify(this.multiAgentOrchestrator, never()).coordinateComplexSearch(any(FlightSearchRequest.class));
     }
 
     @Test
@@ -70,8 +71,10 @@ class NaturalLanguageOrchestrationServiceTest {
                 )
         );
 
+        FlightSearchRequest request = new FlightSearchRequest("광주", "제주", "내일", null, null, null, null);
+
         when(this.llmAnalysisService.extractFlightSearchParams(any(), any())).thenReturn(params);
-        when(this.multiAgentOrchestrator.coordinateComplexSearch("광주", "제주", "내일", null, null, null, null)).thenReturn(mockResult);
+        when(this.multiAgentOrchestrator.coordinateComplexSearch(request)).thenReturn(mockResult);
 
         Map<String, List<FlightInfoResponse>> result = this.service.orchestrateFlightSearch("내일 광주에서 제주 가는 항공편", "ollama");
 
@@ -79,7 +82,7 @@ class NaturalLanguageOrchestrationServiceTest {
                 .hasSize(1)
                 .containsKey("아시아나항공");
 
-        verify(this.multiAgentOrchestrator, times(1)).coordinateComplexSearch("광주", "제주", "내일", null, null, null, null);
+        verify(this.multiAgentOrchestrator, times(1)).coordinateComplexSearch(request);
     }
 
     @Test
@@ -95,11 +98,13 @@ class NaturalLanguageOrchestrationServiceTest {
                 "maxPrice", 50000
         );
 
+        FlightSearchRequest request = new FlightSearchRequest("광주", "제주", "내일", "14:00", null, 40000, 50000);
+
         when(this.llmAnalysisService.extractFlightSearchParams(any(), any())).thenReturn(params);
-        when(this.multiAgentOrchestrator.coordinateComplexSearch("광주", "제주", "내일", "14:00", null, 40000, 50000)).thenReturn(Map.of());
+        when(this.multiAgentOrchestrator.coordinateComplexSearch(request)).thenReturn(Map.of());
 
         this.service.orchestrateFlightSearch("내일 광주에서 제주 14시 이후 5만원 이하 항공편", "ollama");
 
-        verify(this.multiAgentOrchestrator, times(1)).coordinateComplexSearch("광주", "제주", "내일", "14:00", null, 40000, 50000);
+        verify(this.multiAgentOrchestrator, times(1)).coordinateComplexSearch(request);
     }
 }
