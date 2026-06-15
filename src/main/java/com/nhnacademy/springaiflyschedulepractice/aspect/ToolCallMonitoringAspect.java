@@ -54,16 +54,28 @@ public class ToolCallMonitoringAspect {
         Parameter[] parameters = signature.getMethod().getParameters(); // 파라미터 이름
         Object[] args = joinPoint.getArgs(); // 실제 파라미터 값
 
-        // LinkedHashMap으로 합치기 (파라미터 순서 보장 위해 LinkedHashMap 씀)
+        /**
+         * LinkedHashMap으로 합치기 (파라미터 순서 보장 위해 LinkedHashMap 씀)
+         *
+         * LLM이 searchFlightsByAirline(departure="광주", arrival="제주", date="내일")을 호출했다면,
+         * toolName = "searchFlightsByAirline"
+         * argsMap = {"departure": "광주", "arrival": "제주", "date": "내일", ...}
+         * 이렇게 메서드 이름과 파라미터를 동적으로 추출해서 Map으로 만듬
+         * 이게 CachingCallback이 캐시 키를 만들 때 쓰는 toolName과 args임
+         */
         Map<String, Object> argsMap = new LinkedHashMap<>();
         for (int i = 0; i < parameters.length; i++) {
             argsMap.put(parameters[i].getName(), args[i]);
         }
 
-        // 캐시 확인
+        /**
+         * 캐시 확인
+         * 캐시에 있고 만료되지 않았으면 (캐시 히트) -> 그 값을 바로 리턴 (메서드 종료) (joinPoint.proceed() 실행 안 됨)
+         * 캐시가 없거나 만료됐으면 -> null이 들어와서 다음 단계 진행
+         */
         Object cached = this.cachingCallback.getCacheResult(toolName, argsMap);
         if (Objects.nonNull(cached)) {
-            return cached; // 캐시 히트면 나머지 단계 전부 건너뛰고 바로 리턴함
+            return cached;
         }
 
         // 로깅 -> 캐시 미스일때만 beforeToolCall 호출
@@ -84,7 +96,7 @@ public class ToolCallMonitoringAspect {
 
             // throw e;
             // TODO 예외 삼켜버리니까 LLM 입장에선 Tool이 성공한 것처럼 보일 수 있음
-            //  에러를 LLM이 인지하고 재시도하게 하려면 throw e 추가하는 게 맞고, 에러 메시지를 LLM 응답으로 자연스럽게 보내려면 던지지 않는 것이 맞음. 고민하자..
+            //  에러를 LLM이 인지하고 재시도하게 하려면 throw e 하는게 맞고, 에러 메시지를 LLM 응답으로 자연스럽게 보내려면 던지지 않는 것이 맞음. 고민하자..
 
         } finally {
             // 성공인지 실패인지 관계 없이 항상 실행됨

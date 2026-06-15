@@ -236,13 +236,9 @@ function renderFormResults(data) {
         html += `<div class="airline-group"><h3>${escapeHtml(airline)}</h3>`;
 
         flights.forEach(f => {
-            const dep = f.depPlandTime.substring(8, 12);
-            const arr = f.arrPlandTime.substring(8, 12);
-            const depTime = `${dep.substring(0, 2)}:${dep.substring(2, 4)}`;
-            const arrTime = `${arr.substring(0, 2)}:${arr.substring(2, 4)}`;
-            const price = f.economyCharge > 0
-                ? `${f.economyCharge.toLocaleString()}원`
-                : '요금 정보 없음';
+            const depTime = formatFlightTime(f.depPlandTime);
+            const arrTime = formatFlightTime(f.arrPlandTime);
+            const price = formatPrice(f.economyCharge);
 
             html += `
                 <div class="flight-item">
@@ -268,13 +264,9 @@ function formatFlightResult(data) {
     for (const [airline, flights] of Object.entries(data)) {
         result += `**${airline}**\n`;
         flights.forEach(f => {
-            const dep = f.depPlandTime.substring(8, 12);
-            const arr = f.arrPlandTime.substring(8, 12);
-            const depTime = `${dep.substring(0, 2)}:${dep.substring(2, 4)}`;
-            const arrTime = `${arr.substring(0, 2)}:${arr.substring(2, 4)}`;
-            const price = f.economyCharge > 0
-                ? `${f.economyCharge.toLocaleString()}원`
-                : '요금 정보 없음';
+            const depTime = formatFlightTime(f.depPlandTime);
+            const arrTime = formatFlightTime(f.arrPlandTime);
+            const price = formatPrice(f.economyCharge);
             result += `  • ${f.vihicleId} (${depTime} → ${arrTime}) ${price}\n`;
         });
         result += '\n';
@@ -334,4 +326,13 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.appendChild(document.createTextNode(text));
     return div.innerHTML;
+}
+
+function formatFlightTime(planTime) {
+    const hm = planTime.substring(8, 12);
+    return `${hm.substring(0, 2)}:${hm.substring(2, 4)}`;
+}
+
+function formatPrice(economyCharge) {
+    return economyCharge > 0 ? `${economyCharge.toLocaleString()}원` : '요금 정보 없음';
 }

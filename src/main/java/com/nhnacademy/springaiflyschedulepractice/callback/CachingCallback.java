@@ -10,6 +10,8 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * LLM이 같은 Tool을 같은 파라미터로 또 호출하면, 굳이 다시 실행(외부 API 호출 등)하지 않고 이전 결과를 재사용하게 해주는 캐시.
+ * "광주 공항 코드 알려줘" 라고 물어본 적 있으면, 나중에 또 똑같이 물었을 때 캐시된 결과를 즉시 돌려줌.
  * Tool 실행 결과를 메모리에 캐싱해서, 같은 파라미터로 같은 Tool이 호출되면 실제 실행 없이 캐시된 결과를 바로 리턴
  * ToolCallMonitorAspect에서 Tool 실행 전에 캐시를 먼저 확인하고, 실행 후에 결과를 저장함
  */
