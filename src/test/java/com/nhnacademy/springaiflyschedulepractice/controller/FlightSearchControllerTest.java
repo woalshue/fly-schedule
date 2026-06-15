@@ -1,6 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.controller;
 
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.orchestration.MultiAgentOrchestrator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

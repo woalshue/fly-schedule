@@ -4,7 +4,7 @@ import com.nhnacademy.springaiflyschedulepractice.agent.FlightSearchAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.PriceFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.TimeFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

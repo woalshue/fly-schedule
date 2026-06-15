@@ -4,7 +4,7 @@ import com.nhnacademy.springaiflyschedulepractice.agent.FlightSearchAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.PriceFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.agent.TimeFilterAgent;
 import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

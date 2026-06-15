@@ -1,9 +1,9 @@
 package com.nhnacademy.springaiflyschedulepractice.service;
 
 import com.nhnacademy.springaiflyschedulepractice.config.DataGoKrApiProperties;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirlineInfoResponse;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportInfoResponse;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.AirlineInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.AirportInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.dto.wrapper.ApiResponseWrapper;
 import com.nhnacademy.springaiflyschedulepractice.exception.FlightApiException;
 import org.junit.jupiter.api.BeforeEach;

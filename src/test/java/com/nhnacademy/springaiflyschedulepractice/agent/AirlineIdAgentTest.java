@@ -1,6 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.agent;
 
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirlineInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.AirlineInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.exception.AirlineNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import org.junit.jupiter.api.BeforeEach;

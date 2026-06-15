@@ -23,10 +23,30 @@ function setupEventListeners() {
         currentMode = e.target.value;
         updateModeUI();
     });
+
+    // 메인 탭 전환
+    document.querySelectorAll('.main-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchMainTab(tab.dataset.tab));
+    });
+
+    // 폼 검색
+    document.getElementById('formSearchBtn').addEventListener('click', sendFormSearch);
+}
+
+// 메인 탭 전환 (AI 검색 / 직접 검색)
+function switchMainTab(tabName) {
+    document.querySelectorAll('.main-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === tabName);
+    });
+
+    document.getElementById('aiTabContent').classList.toggle('hidden', tabName !== 'ai');
+    document.getElementById('formTabContent').classList.toggle('hidden', tabName !== 'form');
+
+    // AI 검색 탭일 때만 헤더 컨트롤(모드/모델 선택, 새 대화) 표시
+    document.getElementById('aiHeaderControls').classList.toggle('hidden', tabName !== 'ai');
 }
 
 function updateModeUI() {
-    const modelSelectGroup = document.getElementById('modelSelectGroup');
     const welcomeDesc = document.getElementById('welcomeDesc');
     const exampleChips = document.getElementById('exampleChips');
 
@@ -148,6 +168,95 @@ async function sendOrchestrationMessage(message, loadingEl) {
     } else {
         appendMessage('assistant', data.message || '검색 결과가 없습니다.');
     }
+}
+
+// 직접 검색(폼) 전송
+async function sendFormSearch() {
+    const departure = document.getElementById('formDeparture').value.trim();
+    const arrival = document.getElementById('formArrival').value.trim();
+    const date = document.getElementById('formDate').value.trim() || '내일';
+    const afterTime = document.getElementById('formAfterTime').value || null;
+    const beforeTime = document.getElementById('formBeforeTime').value || null;
+    const minPriceVal = document.getElementById('formMinPrice').value;
+    const maxPriceVal = document.getElementById('formMaxPrice').value;
+    const minPrice = minPriceVal ? parseInt(minPriceVal, 10) : null;
+    const maxPrice = maxPriceVal ? parseInt(maxPriceVal, 10) : null;
+
+    if (!departure || !arrival) {
+        alert('출발지와 도착지를 입력해주세요.');
+        return;
+    }
+
+    const searchBtn = document.getElementById('formSearchBtn');
+    const resultsEl = document.getElementById('formResults');
+
+    searchBtn.disabled = true;
+    resultsEl.innerHTML = `
+        <div class="loading">
+            <span></span><span></span><span></span>
+        </div>
+    `;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/flight-search/search`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                departure, arrival, date, afterTime, beforeTime, minPrice, maxPrice
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            renderFormResults(data.data);
+        } else {
+            resultsEl.innerHTML = `<div class="form-results-placeholder">${data.message || '검색 결과가 없습니다.'}</div>`;
+        }
+    } catch (e) {
+        resultsEl.innerHTML = `<div class="form-results-placeholder">오류가 발생했습니다. 다시 시도해주세요.</div>`;
+        console.error('폼 검색 실패:', e);
+    } finally {
+        searchBtn.disabled = false;
+    }
+}
+
+// 폼 검색 결과 렌더링
+function renderFormResults(data) {
+    const resultsEl = document.getElementById('formResults');
+
+    if (!data || Object.keys(data).length === 0) {
+        resultsEl.innerHTML = `<div class="form-results-placeholder">항공편을 찾을 수 없습니다.</div>`;
+        return;
+    }
+
+    let html = '';
+
+    for (const [airline, flights] of Object.entries(data)) {
+        html += `<div class="airline-group"><h3>${escapeHtml(airline)}</h3>`;
+
+        flights.forEach(f => {
+            const dep = f.depPlandTime.substring(8, 12);
+            const arr = f.arrPlandTime.substring(8, 12);
+            const depTime = `${dep.substring(0, 2)}:${dep.substring(2, 4)}`;
+            const arrTime = `${arr.substring(0, 2)}:${arr.substring(2, 4)}`;
+            const price = f.economyCharge > 0
+                ? `${f.economyCharge.toLocaleString()}원`
+                : '요금 정보 없음';
+
+            html += `
+                <div class="flight-item">
+                    <span class="flight-id">${escapeHtml(f.vihicleId)}</span>
+                    <span>${depTime} → ${arrTime}</span>
+                    <span class="flight-price">${price}</span>
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+    }
+
+    resultsEl.innerHTML = html;
 }
 
 function formatFlightResult(data) {

@@ -1,4 +1,4 @@
-package com.nhnacademy.springaiflyschedulepractice.dto.response;
+package com.nhnacademy.springaiflyschedulepractice.dto.flight;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

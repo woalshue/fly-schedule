@@ -1,7 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.orchestration;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.service.LlmAnalysisService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

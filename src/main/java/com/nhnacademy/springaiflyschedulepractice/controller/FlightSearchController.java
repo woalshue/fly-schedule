@@ -1,7 +1,7 @@
 package com.nhnacademy.springaiflyschedulepractice.controller;
 
 import com.nhnacademy.springaiflyschedulepractice.dto.request.FlightSearchRequest;
-import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.FlightInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.dto.response.FlightSearchResponse;
 import com.nhnacademy.springaiflyschedulepractice.orchestration.MultiAgentOrchestrator;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +17,7 @@ import java.util.Map;
  * Spring AI 없이 그냥 MVC
  * 폼 기반 항공편 검색 컨트롤러
  * LLM 없이 사용자가 직접 선택한 파라미터로 검색
+ * (NaturalLanguageOrchestrationService에서 LLM 파싱하는 부분만 빼고, 폼 파라미터를 직접 MultiAgentOrchestrator에 넘기는 것임)
  */
 @RestController
 @RequestMapping("/api/flight-search")

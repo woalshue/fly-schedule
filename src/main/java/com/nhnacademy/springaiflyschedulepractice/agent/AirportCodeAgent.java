@@ -1,6 +1,6 @@
 package com.nhnacademy.springaiflyschedulepractice.agent;
 
-import com.nhnacademy.springaiflyschedulepractice.dto.response.AirportInfoResponse;
+import com.nhnacademy.springaiflyschedulepractice.dto.flight.AirportInfoResponse;
 import com.nhnacademy.springaiflyschedulepractice.exception.AirportNotFoundException;
 import com.nhnacademy.springaiflyschedulepractice.service.ApiClientService;
 import lombok.RequiredArgsConstructor;
