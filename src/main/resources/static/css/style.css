@@ -495,3 +495,7 @@ select:hover {
     font-weight: 600;
     color: #2e86de;
 }
+
+.hidden {
+    display: none !important;
+}
